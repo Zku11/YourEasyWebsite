@@ -1,0 +1,15 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace YourEasyWebsite.Entities
+{
+    public class UserSite
+    {
+        public Guid Id { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string Name { get; set; }
+
+        public List<UserPage>? Pages { get; set; }
+    }
+}

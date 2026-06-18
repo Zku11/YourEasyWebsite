@@ -1,0 +1,17 @@
+﻿using Microsoft.EntityFrameworkCore;
+using YourEasyWebsite.Entities;
+
+namespace YourEasyWebsite
+{
+    public class ApplicationDBContext : DbContext
+    {
+        public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions)
+        {
+
+        }
+
+        public DbSet<UserExternalApplication> UserExternalApplications { get; set; }
+        public DbSet<UserSite> UserSites { get; set; }
+        public DbSet<UserPage> UserPages { get; set; }
+    }
+}
