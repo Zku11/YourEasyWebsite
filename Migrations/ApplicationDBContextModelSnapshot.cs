@@ -43,10 +43,10 @@ namespace YourEasyWebsite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("Link")
+                    b.Property<string>("Discriminator")
                         .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("varchar(2048)");
+                        .HasMaxLength(34)
+                        .HasColumnType("varchar(34)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -56,6 +56,10 @@ namespace YourEasyWebsite.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserExternalApplications");
+
+                    b.HasDiscriminator().HasValue("UserExternalApplication");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>
@@ -71,6 +75,10 @@ namespace YourEasyWebsite.Migrations
                     b.Property<string>("BackgroundUrl")
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<Guid>("UserSiteId")
                         .HasColumnType("char(36)");
@@ -96,6 +104,18 @@ namespace YourEasyWebsite.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserSites");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalLink", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
+                    b.HasDiscriminator().HasValue("UserExternalLink");
                 });
 
             modelBuilder.Entity("UserExternalApplicationUserPage", b =>

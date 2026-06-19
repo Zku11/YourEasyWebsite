@@ -1,0 +1,43 @@
+﻿@using YourEasyWebsite.Entities
+@model UserSiteIndexViewModel
+
+@{
+    ViewData["Title"] = "User site";
+}
+
+<header>
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+                    @foreach (UserPage userPage in Model.UserPages)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">@userPage.Name</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <section>
+		<div>
+            <h1 class="fs-3">@Model.UserPages[0].Name</h1>
+		</div>
+    </section>
+    <section>
+		@foreach (UserExternalApplication userApplication in Model.UserPages[0].ExternalApplications)
+		{
+            <article>
+                <h2 class="fs-5">
+                    @userApplication.Name
+                </h2>
+            </article>
+		}
+    </section>
+	
+</header>

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 
 namespace YourEasyWebsite.Controllers

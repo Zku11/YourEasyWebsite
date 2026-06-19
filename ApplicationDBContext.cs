@@ -13,5 +13,6 @@ namespace YourEasyWebsite
         public DbSet<UserExternalApplication> UserExternalApplications { get; set; }
         public DbSet<UserSite> UserSites { get; set; }
         public DbSet<UserPage> UserPages { get; set; }
+        public DbSet<UserExternalLink> UserExternalLinks { get; set; }
     }
 }

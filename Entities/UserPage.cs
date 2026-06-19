@@ -6,6 +6,8 @@ namespace YourEasyWebsite.Entities
     {
         public Guid Id { get; set; }
 
+        public string Name { get; set; }
+
         public Guid UserSiteId { get; set; }
 
         public UserSite UserSite { get; set; }
@@ -17,6 +19,5 @@ namespace YourEasyWebsite.Entities
 
         [MaxLength(2048)]
         public string? BackgroundUrl { get; set; }
-
     }
 }
