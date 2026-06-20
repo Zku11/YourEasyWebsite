@@ -1,0 +1,24 @@
+﻿using System.ComponentModel.DataAnnotations;
+using YourEasyWebsite.Entities;
+
+namespace YourEasyWebsite.Models
+{
+    public class UserPageViewModel
+    {
+        public Guid Id { get; set; }
+
+        public string Name { get; set; }
+
+        public Guid UserSiteId { get; set; }
+
+        public UserSite UserSite { get; set; }
+
+        public List<UserExternalLinkViewModel> ExternalApplications { get; set; }
+
+        [MaxLength(2048)]
+        public string? AvatarUrl { get; set; }
+
+        [MaxLength(2048)]
+        public string? BackgroundUrl { get; set; }
+    }
+}

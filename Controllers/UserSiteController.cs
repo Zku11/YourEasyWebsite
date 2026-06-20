@@ -6,23 +6,26 @@ namespace YourEasyWebsite.Controllers
 {
     public class UserSiteController : Controller
     {
-        public IActionResult Index()
+        public IActionResult Index(int UserPageIndex)
         {
-            var pages = new List<UserPage>();
-            pages.Add(new UserPage() { Name = "Sobre mí" });
-            pages.Add(new UserPage() { Name = "Redes" });
-            pages.Add(new UserPage() { Name = "Proyectos" });
+            var pages = new List<UserPageViewModel>();
+            pages.Add(new UserPageViewModel() { Name = "Sobre mí" });
+            pages.Add(new UserPageViewModel() { Name = "Redes" });
+            pages.Add(new UserPageViewModel() { Name = "Proyectos" });
 
-            var userApps = new List<UserExternalApplication>();
-            userApps.Add(new UserExternalLink() {Name = "Youtube"});
-            userApps.Add(new UserExternalLink() { Name = "Facebook"});
+            var userApps = new List<UserExternalLinkViewModel>();
+            userApps.Add(new UserExternalLinkViewModel() {Name = "Youtube", Link = "https://www.youtube.com/" });
+            userApps.Add(new UserExternalLinkViewModel() { Name = "Facebook", Link = "https://www.facebook.com/" });
 
             pages[0].ExternalApplications = userApps;
+            pages[1].ExternalApplications = userApps;
+            pages[2].ExternalApplications = userApps;
 
             var model = new UserSiteIndexViewModel()
             {
-                UserSite = new UserSite(),
-                UserPages = pages
+                UserSite = new UserSiteViewModel(),
+                UserPagesNames = pages.Select(x => x.Name).ToList(),
+                UserPage = pages[UserPageIndex]
             };
 
             return View(model);

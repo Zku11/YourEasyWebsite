@@ -14,11 +14,13 @@
             </button>
             <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
-                    @foreach (UserPage userPage in Model.UserPages)
+                    @{int pageIndex=0;}
+                    @foreach (var pageName in Model.UserPagesNames)
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">@userPage.Name</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-UserPageIndex="@pageIndex">@pageName</a>
                         </li>
+						pageIndex++;
                     }
                 </ul>
             </div>
@@ -26,18 +28,15 @@
     </nav>
     <section>
 		<div>
-            <h1 class="fs-3">@Model.UserPages[0].Name</h1>
+            <h1 class="fs-3">@Model.UserPage.Name</h1>
 		</div>
     </section>
     <section>
-		@foreach (UserExternalApplication userApplication in Model.UserPages[0].ExternalApplications)
+		@foreach (var userApplication in Model.UserPage.ExternalApplications)
 		{
             <article>
-                <h2 class="fs-5">
-                    @userApplication.Name
-                </h2>
+                <partial name="_UserExternalLink" model="@userApplication"/>
             </article>
 		}
     </section>
-	
 </header>

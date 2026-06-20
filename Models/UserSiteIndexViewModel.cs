@@ -4,7 +4,8 @@ namespace YourEasyWebsite.Models
 {
     public class UserSiteIndexViewModel
     {
-        public UserSite UserSite { get; set; }
-        public List<UserPage> UserPages { get; set; }
+        public UserSiteViewModel UserSite { get; set; }
+        public List<string> UserPagesNames { get; set; }
+        public UserPageViewModel UserPage { get; set; }
     }
 }
