@@ -56,7 +56,7 @@ namespace TaskManagerInAspNet.Controllers
             }
         }
 
-        /*[AllowAnonymous]
+        [AllowAnonymous]
         public IActionResult Login(string? message = null)
         {
             if (message is not null)
@@ -68,7 +68,7 @@ namespace TaskManagerInAspNet.Controllers
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> Login(LoginViewModel model)
+        public async Task<IActionResult> Login(UserLoginViewModel model)
         {
             if (ModelState.IsValid)
             {
@@ -96,7 +96,7 @@ namespace TaskManagerInAspNet.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [AllowAnonymous]
+        /*[AllowAnonymous]
         [HttpGet]
         public IActionResult ExternalLogin(string provider, string? returnUrl = null)
         {
