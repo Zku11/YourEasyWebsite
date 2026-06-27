@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using YourEasyWebsite.Entities;
 
-namespace YourEasyWebsite.Models
+namespace YourEasyWebsite.Models.PublicSite
 {
     public class UserPageViewModel
     {
@@ -13,7 +13,7 @@ namespace YourEasyWebsite.Models
 
         public UserSite UserSite { get; set; }
 
-        public List<UserExternalLinkViewModel> ExternalApplications { get; set; }
+        public List<UserExternalApplicationViewModel> ExternalApplications { get; set; }
 
         [MaxLength(2048)]
         public string? AvatarUrl { get; set; }

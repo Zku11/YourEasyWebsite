@@ -1,4 +1,5 @@
 ﻿@using YourEasyWebsite.Entities
+@using YourEasyWebsite.Models.PublicSite
 @model UserSiteIndexViewModel
 
 @{
@@ -6,7 +7,7 @@
 }
 
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <nav class="navbar navbar-expand-lg navbar-light mb-3">
         <div class="container-fluid">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -15,10 +16,11 @@
             <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
                     @{int pageIndex=0;}
-                    @foreach (var pageName in Model.UserPagesNames)
+                    @foreach (var navItemModel in Model.UserSiteNavItems)
                     {
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-UserPageIndex="@pageIndex">@pageName</a>
+                        var isActive = navItemModel.Selected ? "text-decoration-underline" : "";
+                        <li class="nav-item fs-4 @isActive">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-UserPageIndex="@pageIndex">@navItemModel.Name</a>
                         </li>
 						pageIndex++;
                     }
@@ -27,15 +29,17 @@
         </div>
     </nav>
     <section>
-		<div>
-            <h1 class="fs-3">@Model.UserPage.Name</h1>
-		</div>
-    </section>
-    <section>
 		@foreach (var userApplication in Model.UserPage.ExternalApplications)
 		{
             <article>
-                <partial name="_UserExternalLink" model="@userApplication"/>
+				@if(userApplication is UserExternalLinkViewModel)
+				{
+                    <partial name="_UserExternalLink" model="@userApplication" />
+                }
+                else if(userApplication is UserSeparatorViewModel)
+                {
+                    <partial name="_UserSeparator" model="@userApplication" />
+                }
             </article>
 		}
     </section>

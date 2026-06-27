@@ -244,11 +244,6 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(34)
                         .HasColumnType("varchar(34)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
                     b.HasKey("Id");
 
                     b.ToTable("UserExternalApplications");
@@ -306,10 +301,23 @@ namespace YourEasyWebsite.Migrations
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ImageLink")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
                     b.Property<string>("Link")
                         .IsRequired()
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });

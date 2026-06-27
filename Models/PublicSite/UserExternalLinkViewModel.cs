@@ -1,9 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using YourEasyWebsite.Entities;
 
-namespace YourEasyWebsite.Models
+namespace YourEasyWebsite.Models.PublicSite
 {
-    public class UserExternalLinkViewModel
+    public class UserExternalLinkViewModel : UserExternalApplicationViewModel
     {
         public Guid Id { get; set; }
 
@@ -14,5 +13,11 @@ namespace YourEasyWebsite.Models
         [Required]
         [MaxLength(2048)]
         public string Link { get; set; }
+
+        [StringLength(200)]
+        public string? Description { get; set; }
+
+        [MaxLength(2048)]
+        public string? ImageLink { get; set; }
     }
 }
