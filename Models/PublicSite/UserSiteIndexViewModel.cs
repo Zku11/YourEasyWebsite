@@ -6,7 +6,7 @@ namespace YourEasyWebsite.Models.PublicSite
     {
         public UserSiteViewModel UserSite { get; set; }
         public List<UserSiteNavItem> UserSiteNavItems { get; set; }
-        public UserPageViewModel UserPage { get; set; }
+        public UserPageViewModel? UserPage { get; set; }
     }
 
     public class UserSiteNavItem()

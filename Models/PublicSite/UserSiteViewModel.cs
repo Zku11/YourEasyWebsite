@@ -7,6 +7,8 @@ namespace YourEasyWebsite.Models.PublicSite
     {
         public Guid Id { get; set; }
 
+        public string UserId { get; set; }
+
         [Required]
         [StringLength(100)]
         public string Name { get; set; }

@@ -4,8 +4,6 @@ namespace YourEasyWebsite.Models.PublicSite
 {
     public class UserExternalLinkViewModel : UserExternalApplicationViewModel
     {
-        public Guid Id { get; set; }
-
         [Required]
         [StringLength(100)]
         public string Name { get; set; }

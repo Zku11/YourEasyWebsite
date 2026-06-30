@@ -13,7 +13,7 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public UserSite UserSite { get; set; }
 
-        public List<UserExternalApplicationViewModel> ExternalApplications { get; set; }
+        public List<UserExternalApplicationViewModel>? ExternalApplications { get; set; }
 
         [MaxLength(2048)]
         public string? AvatarUrl { get; set; }

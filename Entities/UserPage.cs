@@ -8,11 +8,13 @@ namespace YourEasyWebsite.Entities
 
         public string Name { get; set; }
 
+        public int Order { get; set; }
+
         public Guid UserSiteId { get; set; }
 
         public UserSite UserSite { get; set; }
 
-        public List<UserExternalApplication> ExternalApplications { get; set; }
+        public List<UserExternalApplication>? ExternalApplications { get; set; }
 
         [MaxLength(2048)]
         public string? AvatarUrl { get; set; }

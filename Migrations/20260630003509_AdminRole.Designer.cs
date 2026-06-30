@@ -12,8 +12,8 @@ using YourEasyWebsite;
 namespace YourEasyWebsite.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20260623234205_IdentityUsers")]
-    partial class IdentityUsers
+    [Migration("20260630003509_AdminRole")]
+    partial class AdminRole
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -247,11 +247,6 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(34)
                         .HasColumnType("varchar(34)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
                     b.HasKey("Id");
 
                     b.ToTable("UserExternalApplications");
@@ -279,6 +274,9 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("UserSiteId")
                         .HasColumnType("char(36)");
 
@@ -300,7 +298,13 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserSites");
                 });
@@ -309,12 +313,50 @@ namespace YourEasyWebsite.Migrations
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ImageLink")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
                     b.Property<string>("Link")
                         .IsRequired()
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.HasDiscriminator().HasValue("UserExternalLink");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserSeparator", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserSeparator_Description");
+
+                            t.Property("Name")
+                                .HasColumnName("UserSeparator_Name");
+                        });
+
+                    b.HasDiscriminator().HasValue("UserSeparator");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -392,6 +434,17 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired();
 
                     b.Navigation("UserSite");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>

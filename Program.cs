@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using YourEasyWebsite;
+using YourEasyWebsite.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,10 @@ builder.Services.AddControllersWithViews(options =>
 }
 );
 
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddTransient<ICurrentUserService, CurrentUserService>();
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
@@ -23,8 +28,6 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
         ServerVersion.AutoDetect(connectionString)
     )
 );
-
-
 
 builder.Services.AddAuthentication();
 

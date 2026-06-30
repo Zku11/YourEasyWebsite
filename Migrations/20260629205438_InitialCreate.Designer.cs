@@ -12,8 +12,8 @@ using YourEasyWebsite;
 namespace YourEasyWebsite.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20260627001156_UserApplicationWithOutName")]
-    partial class UserApplicationWithOutName
+    [Migration("20260629205438_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -295,7 +295,13 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserSites");
                 });
@@ -400,6 +406,17 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired();
 
                     b.Navigation("UserSite");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>

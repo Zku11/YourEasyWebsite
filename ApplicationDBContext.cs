@@ -8,12 +8,12 @@ namespace YourEasyWebsite
     {
         public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions)
         {
-
         }
 
         public DbSet<UserExternalApplication> UserExternalApplications { get; set; }
         public DbSet<UserSite> UserSites { get; set; }
         public DbSet<UserPage> UserPages { get; set; }
         public DbSet<UserExternalLink> UserExternalLinks { get; set; }
+        public DbSet<UserSeparator> UserSeparators { get; set; }
     }
 }

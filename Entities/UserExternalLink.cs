@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using YourEasyWebsite.Migrations;
 
 namespace YourEasyWebsite.Entities
 {

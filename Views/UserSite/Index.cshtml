@@ -20,7 +20,8 @@
                     {
                         var isActive = navItemModel.Selected ? "text-decoration-underline" : "";
                         <li class="nav-item fs-4 @isActive">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-UserPageIndex="@pageIndex">@navItemModel.Name</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index"
+                            asp-route-UserPageIndex="@pageIndex" asp-route-urlUserId="@Model.UserSite.UserId">@navItemModel.Name</a>
                         </li>
 						pageIndex++;
                     }
@@ -29,18 +30,25 @@
         </div>
     </nav>
     <section>
-		@foreach (var userApplication in Model.UserPage.ExternalApplications)
-		{
-            <article>
-				@if(userApplication is UserExternalLinkViewModel)
-				{
-                    <partial name="_UserExternalLink" model="@userApplication" />
-                }
-                else if(userApplication is UserSeparatorViewModel)
-                {
-                    <partial name="_UserSeparator" model="@userApplication" />
-                }
-            </article>
-		}
+        @if (Model.UserPage.ExternalApplications is null)
+        {
+            <span>Sin contenido</span>
+        }
+        else
+        {
+            foreach (var userApplication in Model.UserPage.ExternalApplications)
+		    {
+                <article>
+				    @if(userApplication is UserExternalLinkViewModel)
+				    {
+                        <partial name="_UserExternalLink" model="@userApplication" />
+                    }
+                    else if(userApplication is UserSeparatorViewModel)
+                    {
+                        <partial name="_UserSeparator" model="@userApplication" />
+                    }
+                </article>
+		    }
+        }
     </section>
 </header>
