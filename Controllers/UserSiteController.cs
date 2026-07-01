@@ -27,14 +27,17 @@ namespace YourEasyWebsite.Controllers
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
-                //return Unauthorized("Usuario no identificado.");
+                if (string.IsNullOrEmpty(urlUserId))
+                {
+                    return BadRequest("Usuario no especificado");
+                }
                 userId = urlUserId;
             }
 
             var userSite = await applicationDBContext.UserSites.Where(us => us.UserId == userId).FirstOrDefaultAsync();
             if (userSite is null)
             {
-                //return RedirectToAction("Home", "Error");
+                return NotFound();
             }
 
             var pages = await applicationDBContext.UserPages.Where(up => up.UserSiteId == userSite.Id).OrderBy(up => up.Order).ToListAsync();
@@ -68,8 +71,6 @@ namespace YourEasyWebsite.Controllers
                 .ToListAsync();
 
             var userAppsViewModel = new List<UserExternalApplicationViewModel>();
-
-            
 
             if (userApps is not null)
             {
@@ -111,7 +112,14 @@ namespace YourEasyWebsite.Controllers
 
             pageViewModel.ExternalApplications = userAppsViewModel;
 
-            var userPagesNavItems = pages.Select(x => new UserSiteNavItem() { Name = x.Name, Selected = false }).ToList();
+            var userPagesNavItems = pages.Select(x => new UserSiteNavItem()
+            {
+                Name = x.Name,
+                Selected = false,
+                Order = x.Order,
+                PageId = x.Id,
+                IsEditable = userLogged
+            }).ToList();
 
             userPagesNavItems[UserPageIndex].Selected = true;
 
@@ -119,7 +127,8 @@ namespace YourEasyWebsite.Controllers
             {
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
                 UserSiteNavItems = userPagesNavItems,
-                UserPage = pageViewModel
+                UserPage = pageViewModel,
+                UserId = urlUserId
             };
             return View(model);
         }
@@ -132,15 +141,62 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            var userLinkParaBorrar = await applicationDBContext.UserExternalApplications
+            var userLinkToDelete = await applicationDBContext.UserExternalApplications
                 .FirstOrDefaultAsync(x => x.Id == id && x.Pages.Any(p => p.UserSite.UserId == userId));
 
-            if (userLinkParaBorrar == null)
+            if (userLinkToDelete == null)
             {
                 return NotFound("El enlace no existe o no tienes permisos para eliminarlo.");
             }
 
-            applicationDBContext.UserExternalApplications.Remove(userLinkParaBorrar);
+            applicationDBContext.UserExternalApplications.Remove(userLinkToDelete);
+            await applicationDBContext.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> DeleteUserPage(Guid PageId)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            var userPageToDelete = await applicationDBContext.UserPages.FirstOrDefaultAsync(x => x.Id == PageId && x.UserSite.UserId == userId);
+            if (userPageToDelete == null)
+            {
+                return NotFound("El enlace no existe o no tienes permisos para eliminarlo.");
+            }
+
+            applicationDBContext.UserPages.Remove(userPageToDelete);
+            await applicationDBContext.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> CreateUserPage()
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+            var maxOrder = await applicationDBContext.UserPages.Where(up => up.UserSite.UserId == userId).MaxAsync(up => (int?)up.Order) ?? 0;
+            maxOrder++;
+
+            var userSite = await applicationDBContext.UserSites.FirstOrDefaultAsync(x => x.UserId == userId);
+            if (userSite is null) {
+                return StatusCode(500);
+            }
+
+            applicationDBContext.Add(new UserPage()
+            {
+                Name = "Nueva Pagina",
+                Order = maxOrder,
+                UserSite = userSite
+            });
+
             await applicationDBContext.SaveChangesAsync();
 
             return RedirectToAction("Index");

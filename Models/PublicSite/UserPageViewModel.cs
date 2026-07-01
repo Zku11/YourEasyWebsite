@@ -11,6 +11,8 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public Guid UserSiteId { get; set; }
 
+        public int Order { get; set; }
+
         public UserSite UserSite { get; set; }
 
         public List<UserExternalApplicationViewModel>? ExternalApplications { get; set; }

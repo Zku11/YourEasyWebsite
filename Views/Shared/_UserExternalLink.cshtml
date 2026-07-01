@@ -29,7 +29,9 @@
 			<div class="col-1">
 				<form asp-action="DeleteUserLink">
 					<input type="hidden" asp-for="@Model.Id" />
-					<input type="submit" class="btn btn-primary" value="borrar"/>
+					<button type="submit" class="btn" value="borrar">
+						<i class="bi bi-x-circle fs-3"></i>
+					</button>
 				</form>
 			</div>
 		}

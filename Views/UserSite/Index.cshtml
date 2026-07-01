@@ -14,17 +14,16 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    @{int pageIndex=0;}
+				<ul class="navbar-nav flex-grow-1 justify-content-center">
                     @foreach (var navItemModel in Model.UserSiteNavItems)
                     {
-                        var isActive = navItemModel.Selected ? "text-decoration-underline" : "";
-                        <li class="nav-item fs-4 @isActive">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index"
-                            asp-route-UserPageIndex="@pageIndex" asp-route-urlUserId="@Model.UserSite.UserId">@navItemModel.Name</a>
-                        </li>
-						pageIndex++;
+                        <partial name="_UserPage" model="@navItemModel"/>
                     }
+                    <li class="nav-item fs-4 mx-3 border rounded align-content-center">
+                        <a class="btn fs-3" asp-action="CreateUserPage">
+							<i class="bi bi-plus-circle"></i>
+						</a>
+                    </li>
                 </ul>
             </div>
         </div>
