@@ -7,5 +7,9 @@ namespace YourEasyWebsite.Entities
         public Guid Id { get; set; }
 
         public List<UserPage> Pages { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string Name { get; set; }
     }
 }

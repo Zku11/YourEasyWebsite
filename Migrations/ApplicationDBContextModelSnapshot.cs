@@ -244,6 +244,11 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(34)
                         .HasColumnType("varchar(34)");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.HasKey("Id");
 
                     b.ToTable("UserExternalApplications");
@@ -323,11 +328,6 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });
 
@@ -339,18 +339,10 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
-
                     b.ToTable("UserExternalApplications", t =>
                         {
                             t.Property("Description")
                                 .HasColumnName("UserSeparator_Description");
-
-                            t.Property("Name")
-                                .HasColumnName("UserSeparator_Name");
                         });
 
                     b.HasDiscriminator().HasValue("UserSeparator");

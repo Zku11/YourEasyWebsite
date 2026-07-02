@@ -51,20 +51,6 @@ namespace YourEasyWebsite.Controllers
                 UserSiteId = userSite.Id,
             }).FirstOrDefaultAsync();
 
-            /*var page2 = await applicationDBContext.UserPages
-                .Where(up => up.UserSiteId == userSite.Id && up.Order == UserPageIndex)
-                .ToListAsync();
-
-            var app2 = applicationDBContext.Add(
-                new UserExternalLink()
-                {
-                    Name = "Youtube",
-                    Link = "www.youtube.com",
-                    Pages = page2
-                }
-                );
-            applicationDBContext.SaveChanges();*/
-
             var userApps = await applicationDBContext.UserPages
                 .Where(s => s.Order == UserPageIndex)
                 .SelectMany(s => s.ExternalApplications)
@@ -123,13 +109,24 @@ namespace YourEasyWebsite.Controllers
 
             userPagesNavItems[UserPageIndex].Selected = true;
 
+            List<UserExternalApplication> externalApplications = null;
+
+            if (userLogged)
+            {
+                externalApplications = await applicationDBContext.UserExternalApplications
+                    .Where(s => s.Pages.Any(p => p.UserSite.UserId == userId))
+                    .ToListAsync();
+            }
+
             var model = new UserSiteIndexViewModel()
             {
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
                 UserSiteNavItems = userPagesNavItems,
                 UserPage = pageViewModel,
-                UserId = urlUserId
+                UserId = urlUserId,
+                AllUserApplications = externalApplications
             };
+
             return View(model);
         }
 
@@ -190,15 +187,104 @@ namespace YourEasyWebsite.Controllers
                 return StatusCode(500);
             }
 
-            applicationDBContext.Add(new UserPage()
+            var userPage = new UserPage()
             {
                 Name = "Nueva Pagina",
                 Order = maxOrder,
                 UserSite = userSite
-            });
+            };
+
+            applicationDBContext.Add(userPage);
 
             await applicationDBContext.SaveChangesAsync();
 
+            return RedirectToAction("Index", new { UserPageIndex = userPage.Order });
+        }
+
+        public async Task<IActionResult> CreateUserApplication(UserApplicationTypes userApplicationType, Guid pageId)
+        {
+            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
+            if (userPage is null)
+            {
+                return NotFound("Pagina no encontrada");
+            }
+
+            UserExternalApplication userExternalApplication;
+
+            switch (userApplicationType)
+            {
+                case UserApplicationTypes.link:
+                    userExternalApplication = new UserExternalLink()
+                    {
+                        Pages = new List<UserPage> { userPage },
+                        Name = "Nuevo enlace",
+                        Link = "www",
+                        Description = "Agregar descripción"
+                    };
+                    break;
+                case UserApplicationTypes.separator:
+                    userExternalApplication = new UserSeparator()
+                    {
+                        Pages = new List<UserPage> { userPage },
+                        Name = "Nuevo separador",
+                        Description = "Agregar descripción"
+                    };
+                    break;
+                default:
+                    return BadRequest();
+            }
+
+            applicationDBContext.Add(userExternalApplication);
+            await applicationDBContext.SaveChangesAsync();
+            return RedirectToAction("Index", new { UserPageIndex = userPage.Order});
+        }
+
+        public async Task<IActionResult> PlaceUserApplication(Guid userApplicationId, Guid pageId)
+        {
+            var userApplication = await applicationDBContext.UserExternalApplications
+                .Where(ua => ua.Id == userApplicationId)
+                .Include(ua => ua.Pages)
+                .FirstOrDefaultAsync();
+
+            if (userApplication is null)
+            {
+                return BadRequest();
+            }
+
+            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
+
+            if (userPage is null)
+            {
+                return BadRequest();
+            }
+
+            userApplication.Pages.Add(userPage);
+            await applicationDBContext.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+
+        public async Task<IActionResult> RemoveUserApplication(Guid userApplicationId, Guid pageId)
+        {
+            var userApplication = await applicationDBContext.UserExternalApplications
+                .Where(ua => ua.Id == userApplicationId)
+                .Include(ua => ua.Pages)
+                .FirstOrDefaultAsync();
+
+            if (userApplication is null)
+            {
+                return BadRequest();
+            }
+
+            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
+
+            if (userPage is null)
+            {
+                return BadRequest();
+            }
+
+            userApplication.Pages.Remove(userPage);
+            await applicationDBContext.SaveChangesAsync();
             return RedirectToAction("Index");
         }
     }

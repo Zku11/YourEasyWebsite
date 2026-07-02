@@ -27,27 +27,90 @@
                 </ul>
             </div>
         </div>
-    </nav>
-    <section>
-        @if (Model.UserPage.ExternalApplications is null)
-        {
-            <span>Sin contenido</span>
-        }
-        else
-        {
-            foreach (var userApplication in Model.UserPage.ExternalApplications)
-		    {
-                <article>
-				    @if(userApplication is UserExternalLinkViewModel)
-				    {
-                        <partial name="_UserExternalLink" model="@userApplication" />
-                    }
-                    else if(userApplication is UserSeparatorViewModel)
-                    {
-                        <partial name="_UserSeparator" model="@userApplication" />
-                    }
-                </article>
-		    }
-        }
-    </section>
+	</nav>
 </header>
+<section>
+    @if (Model.UserPage.ExternalApplications is null)
+    {
+        <span>Sin contenido</span>
+    }
+    else
+    {
+        foreach (var userApplication in Model.UserPage.ExternalApplications)
+		{
+            <article>
+				@if(userApplication is UserExternalLinkViewModel)
+				{
+                    <partial name="_UserExternalLink" model="@userApplication" />
+                }
+                else if(userApplication is UserSeparatorViewModel)
+                {
+                    <partial name="_UserSeparator" model="@userApplication" />
+                }
+            </article>
+		}
+    }
+</section>
+<section class="row">
+	<button class="btn border rounded border-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
+		<div class="btn fs-3">
+			<i class="bi bi-plus-circle"></i>
+		</div>
+	</button>
+
+	<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+		<div class="offcanvas-header">
+			<h5 class="offcanvas-title" id="offcanvasRightLabel">Agregar función</h5>
+			<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+		</div>
+		<div class="offcanvas-body ">
+			<div class="col-12 border border-2 rounded">
+				<div class="row mt-1 justify-content-center">
+					<div class="col-5">
+						<span class="fs-5">Enlaces</span>
+					</div>
+					<div class="col-5">
+						<a class="btn btn-success" asp-action="CreateUserApplication"
+							asp-route-userApplicationType="@UserApplicationTypes.link"
+							asp-route-pageId="@Model.UserPage.Id">Nuevo enlace</a>
+					</div>
+				</div>
+				<div class="row">
+					@{
+						var userLinks = Model.AllUserApplications.Where(ua => ua is UserExternalLink);
+						if (userLinks is not null)
+						{
+							<ul class="list-unstyled">
+
+								@foreach (var userLink in userLinks)
+								{
+									<li class="border border-1 rounded m-1 p-1">
+										@userLink.Name.ToString()
+									</li>
+								}
+							</ul>
+						}
+					}
+				</div>
+			</div>
+			
+			<article class="col-auto">
+				<a class="btn btn-success" asp-action="CreateUserApplication"
+					asp-route-userApplicationType="@UserApplicationTypes.separator"
+					asp-route-pageId="@Model.UserPage.Id">Nuevo separador</a>
+			</article>
+			<article class="col-auto">
+				<a class="btn btn-success" asp-action="PlaceUserApplication"
+					asp-route-userApplicationId="08ded649-de2c-4231-8f4a-ee8938ba836e"
+					asp-route-pageId="@Model.UserPage.Id">Place test1</a>
+			</article>
+			<article class="col-auto">
+				<a class="btn btn-success" asp-action="RemoveUserApplication"
+					asp-route-userApplicationId="08ded649-de2c-4231-8f4a-ee8938ba836e"
+					asp-route-pageId="@Model.UserPage.Id">Remove test1</a>
+			</article>
+		</div>
+	</div>
+</section>
+
+
