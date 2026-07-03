@@ -14,11 +14,13 @@ namespace YourEasyWebsite.Controllers
     {
         private readonly ApplicationDBContext applicationDBContext;
         private readonly ICurrentUserService currentUserService;
+        private readonly IPublicSiteService publicSiteService;
 
-        public UserSiteController(ApplicationDBContext applicationDBContext, ICurrentUserService currentUserService)
+        public UserSiteController(ApplicationDBContext applicationDBContext, ICurrentUserService currentUserService, IPublicSiteService publicSiteService)
         {
             this.applicationDBContext = applicationDBContext;
             this.currentUserService = currentUserService;
+            this.publicSiteService = publicSiteService;
         }
 
         [AllowAnonymous]
@@ -34,22 +36,19 @@ namespace YourEasyWebsite.Controllers
                 userId = urlUserId;
             }
 
-            var userSite = await applicationDBContext.UserSites.Where(us => us.UserId == userId).FirstOrDefaultAsync();
+            var userSite = await publicSiteService.GetUserSiteByUser(userId);
             if (userSite is null)
             {
                 return NotFound();
             }
 
-            var pages = await applicationDBContext.UserPages.Where(up => up.UserSiteId == userSite.Id).OrderBy(up => up.Order).ToListAsync();
+            var pages = await publicSiteService.GetUserPageByUserSite(userSite.Id);
 
-            var pageViewModel = await applicationDBContext.UserPages
+            var userPage = await applicationDBContext.UserPages
                 .Where(up => up.UserSiteId == userSite.Id && up.Order == UserPageIndex)
-                .Select(up => new UserPageViewModel()
-            {
-                Id = up.Id,
-                Name = up.Name,
-                UserSiteId = userSite.Id,
-            }).FirstOrDefaultAsync();
+                .FirstOrDefaultAsync();
+
+            var pageViewModel = new UserPageViewModel(userPage);
 
             var userApps = await applicationDBContext.UserPages
                 .Where(s => s.Order == UserPageIndex)
@@ -118,13 +117,38 @@ namespace YourEasyWebsite.Controllers
                     .ToListAsync();
             }
 
+            List<UserExternalApplicationViewModel> externalApps = new List<UserExternalApplicationViewModel>();
+
+            foreach (var ki in externalApplications)
+            {
+                if (ki is UserExternalLink)
+                {
+                    var name = (UserExternalLink)ki;
+                    externalApps.Add(new UserExternalLinkViewModel()
+                    {
+                        Id = ki.Id,
+                        Name = ki.Name,
+                        Link = name.Link
+                    });
+                }
+                else if (ki is UserSeparator)
+                {
+                    var name = (UserSeparator)ki;
+                    externalApps.Add(new UserSeparatorViewModel()
+                    {
+                        Id = ki.Id,
+                        Name = ki.Name
+                    });
+                }
+            }
+
             var model = new UserSiteIndexViewModel()
             {
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
                 UserSiteNavItems = userPagesNavItems,
                 UserPage = pageViewModel,
                 UserId = urlUserId,
-                AllUserApplications = externalApplications
+                AllUserApplications = externalApps
             };
 
             return View(model);
@@ -201,7 +225,7 @@ namespace YourEasyWebsite.Controllers
             return RedirectToAction("Index", new { UserPageIndex = userPage.Order });
         }
 
-        public async Task<IActionResult> CreateUserApplication(UserApplicationTypes userApplicationType, Guid pageId)
+        public async Task<IActionResult> CreateUserApplication(UserApplicationType userApplicationType, Guid pageId)
         {
             var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
             if (userPage is null)
@@ -213,7 +237,7 @@ namespace YourEasyWebsite.Controllers
 
             switch (userApplicationType)
             {
-                case UserApplicationTypes.link:
+                case UserApplicationType.link:
                     userExternalApplication = new UserExternalLink()
                     {
                         Pages = new List<UserPage> { userPage },
@@ -222,7 +246,7 @@ namespace YourEasyWebsite.Controllers
                         Description = "Agregar descripción"
                     };
                     break;
-                case UserApplicationTypes.separator:
+                case UserApplicationType.separator:
                     userExternalApplication = new UserSeparator()
                     {
                         Pages = new List<UserPage> { userPage },

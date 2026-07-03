@@ -1,0 +1,51 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@model AddUserAppPanelViewModel;
+
+<div class="col-12 border border-2 rounded mb-4">
+	<div class="row m-3 justify-content-between">
+		<div class="col-auto">
+			<span class="fs-5">@Model.PanelName</span>
+		</div>
+		<div class="col-auto">
+			<a class="btn btn-secondary" asp-action="CreateUserApplication"
+			   asp-route-userApplicationType="@Model.applicationType"
+			   asp-route-pageId="@Model.PageId">Nuevo</a>
+		</div>
+	</div>
+	<div class="row">
+		@{
+			switch (Model.applicationType)
+			{
+				case UserApplicationType.link:
+					var userLinks = Model.AllUserApplications.Where(ua => ua is UserExternalLinkViewModel);
+					if (userLinks is not null)
+					{
+						<ul class="list-unstyled">
+							@foreach (var userLink in userLinks)
+							{
+								<li class="border border-1 rounded m-2 p-1">
+									@userLink.Name.ToString()
+								</li>
+							}
+						</ul>
+					}
+					break;
+				case UserApplicationType.separator:
+					var userSeparators = Model.AllUserApplications.Where(ua => ua is UserSeparatorViewModel);
+					if (userSeparators is not null)
+					{
+						<ul class="list-unstyled">
+							@foreach (var userSeparator in userSeparators)
+							{
+								<li class="border border-1 rounded m-1 p-1">
+									@userSeparator.Name.ToString()
+								</li>
+							}
+						</ul>
+					}
+					break;
+			}
+
+		}
+	</div>
+</div>

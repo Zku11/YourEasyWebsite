@@ -22,5 +22,31 @@ namespace YourEasyWebsite.Models.PublicSite
 
         [MaxLength(2048)]
         public string? BackgroundUrl { get; set; }
+
+
+        public UserPageViewModel() {}
+
+        public UserPageViewModel(UserPage userPage)
+        {
+            ExternalApplications = new List<UserExternalApplicationViewModel>();
+            if (userPage.ExternalApplications is not null)
+            {
+                foreach (var userApp in userPage.ExternalApplications)
+                {
+                    var externalAppViewModel = new UserExternalApplicationViewModel();
+                    externalAppViewModel = externalAppViewModel.ConvertFrom(userApp);
+                    ExternalApplications.Add(externalAppViewModel);
+                }
+            }
+            else
+            {
+                ExternalApplications = null;
+            }
+            Id = userPage.Id;
+            Name = userPage.Name;
+            AvatarUrl = userPage.AvatarUrl;
+            BackgroundUrl = userPage.BackgroundUrl;
+            UserSite = userPage.UserSite;
+        }
     }
 }

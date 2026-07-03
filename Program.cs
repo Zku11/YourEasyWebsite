@@ -47,6 +47,8 @@ builder.Services.PostConfigure<CookieAuthenticationOptions>(
     }
     );
 
+builder.Services.AddTransient<IPublicSiteService, PublicSiteService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

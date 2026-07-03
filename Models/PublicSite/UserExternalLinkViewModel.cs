@@ -5,10 +5,6 @@ namespace YourEasyWebsite.Models.PublicSite
     public class UserExternalLinkViewModel : UserExternalApplicationViewModel
     {
         [Required]
-        [StringLength(100)]
-        public string Name { get; set; }
-
-        [Required]
         [MaxLength(2048)]
         public string Link { get; set; }
 

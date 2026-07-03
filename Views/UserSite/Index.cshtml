@@ -64,51 +64,31 @@
 			<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 		</div>
 		<div class="offcanvas-body ">
-			<div class="col-12 border border-2 rounded">
-				<div class="row mt-1 justify-content-center">
-					<div class="col-5">
-						<span class="fs-5">Enlaces</span>
-					</div>
-					<div class="col-5">
-						<a class="btn btn-success" asp-action="CreateUserApplication"
-							asp-route-userApplicationType="@UserApplicationTypes.link"
-							asp-route-pageId="@Model.UserPage.Id">Nuevo enlace</a>
-					</div>
-				</div>
-				<div class="row">
-					@{
-						var userLinks = Model.AllUserApplications.Where(ua => ua is UserExternalLink);
-						if (userLinks is not null)
-						{
-							<ul class="list-unstyled">
 
-								@foreach (var userLink in userLinks)
-								{
-									<li class="border border-1 rounded m-1 p-1">
-										@userLink.Name.ToString()
-									</li>
-								}
-							</ul>
-						}
-					}
-				</div>
-			</div>
-			
-			<article class="col-auto">
-				<a class="btn btn-success" asp-action="CreateUserApplication"
-					asp-route-userApplicationType="@UserApplicationTypes.separator"
-					asp-route-pageId="@Model.UserPage.Id">Nuevo separador</a>
-			</article>
-			<article class="col-auto">
-				<a class="btn btn-success" asp-action="PlaceUserApplication"
-					asp-route-userApplicationId="08ded649-de2c-4231-8f4a-ee8938ba836e"
-					asp-route-pageId="@Model.UserPage.Id">Place test1</a>
-			</article>
-			<article class="col-auto">
-				<a class="btn btn-success" asp-action="RemoveUserApplication"
-					asp-route-userApplicationId="08ded649-de2c-4231-8f4a-ee8938ba836e"
-					asp-route-pageId="@Model.UserPage.Id">Remove test1</a>
-			</article>
+			@{
+				var modela = new AddUserAppPanelViewModel()
+				{
+					PanelName = "Enlaces",
+					PageId = Model.UserPage.Id,
+					AllUserApplications = Model.AllUserApplications,
+					applicationType = UserApplicationType.link
+				};
+			}
+
+			<partial name="_AddUserAppPanel" model="@modela"></partial>
+
+			@{
+				var modelb = new AddUserAppPanelViewModel()
+				{
+					PanelName = "Separadores",
+					PageId = Model.UserPage.Id,
+					AllUserApplications = Model.AllUserApplications,
+					applicationType = UserApplicationType.separator
+				};
+			}
+
+			<partial name="_AddUserAppPanel" model="@modelb"></partial>
+
 		</div>
 	</div>
 </section>

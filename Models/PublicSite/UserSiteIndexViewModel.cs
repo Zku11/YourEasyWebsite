@@ -8,6 +8,6 @@ namespace YourEasyWebsite.Models.PublicSite
         public List<UserSiteNavItem> UserSiteNavItems { get; set; }
         public UserPageViewModel? UserPage { get; set; }
         public string UserId { get; set; }
-        public List<UserExternalApplication> AllUserApplications { get; set; }
+        public List<UserExternalApplicationViewModel> AllUserApplications { get; set; }
     }
 }
