@@ -6,7 +6,10 @@ namespace YourEasyWebsite.Services
     public interface IPublicSiteService
     {
         Task<UserSite> GetUserSiteByUser(string userId);
-        Task<List<UserPage>> GetUserPageByUserSite(Guid UserSiteId);
+        Task<List<UserPage>> GetUserPagesByUserSite(string userId, Guid UserSiteId);
+        Task<UserPage> GetUserPageByUserSite(string userId, Guid userSiteId, int userPageIndex);
+        Task<List<UserExternalApplication>> GetUserApplications(string userId, int userPageIndex);
+        Task<List<UserExternalApplication>> GetAllUserApplications(string userId);
     }
 
     public class PublicSiteService : IPublicSiteService
@@ -23,9 +26,25 @@ namespace YourEasyWebsite.Services
             return await applicationDBContext.UserSites.Where(us => us.UserId == userId).FirstOrDefaultAsync();
         }
 
-        public async Task<List<UserPage>> GetUserPageByUserSite(Guid UserSiteId)
+        public async Task<List<UserPage>> GetUserPagesByUserSite(string userId, Guid UserSiteId)
         {
             return await applicationDBContext.UserPages.Where(up => up.UserSiteId == UserSiteId).OrderBy(up => up.Order).ToListAsync();
+        }
+
+        public async Task<UserPage> GetUserPageByUserSite(string userId, Guid userSiteId, int userPageIndex)
+        {
+            return await applicationDBContext.UserPages.Where(up => up.UserSiteId == userSiteId && up.Order == userPageIndex).FirstOrDefaultAsync();
+        }
+
+        public async Task<List<UserExternalApplication>> GetUserApplications(string userId, int userPageIndex)
+        {
+            return await applicationDBContext.UserPages.Where(s => s.Order == userPageIndex && s.UserSite.UserId == userId)
+                .SelectMany(s => s.ExternalApplications).ToListAsync();
+        }
+
+        public async Task<List<UserExternalApplication>> GetAllUserApplications(string userId)
+        {
+            return await applicationDBContext.UserExternalApplications.Where(s => s.Pages.Any(p => p.UserSite.UserId == userId)).ToListAsync();
         }
     }
 }

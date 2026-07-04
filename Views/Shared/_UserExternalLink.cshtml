@@ -27,7 +27,7 @@
 		@if (Model.isEditable)
 		{
 			<div class="col-1">
-				<form asp-action="DeleteUserLink">
+				<form asp-action="DeleteUserApplication">
 					<input type="hidden" asp-for="@Model.Id" />
 					<button type="submit" class="btn" value="borrar">
 						<i class="bi bi-x-circle fs-3"></i>

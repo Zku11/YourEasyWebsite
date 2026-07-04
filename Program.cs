@@ -48,6 +48,7 @@ builder.Services.PostConfigure<CookieAuthenticationOptions>(
     );
 
 builder.Services.AddTransient<IPublicSiteService, PublicSiteService>();
+builder.Services.AddTransient<IEditUserSiteService, EditUserSiteService>();
 
 var app = builder.Build();
 

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using YourEasyWebsite.Entities;
 
 namespace YourEasyWebsite.Models.PublicSite
 {
@@ -13,5 +14,17 @@ namespace YourEasyWebsite.Models.PublicSite
 
         [MaxLength(2048)]
         public string? ImageLink { get; set; }
+
+        public UserExternalLinkViewModel() { }
+
+        public UserExternalLinkViewModel(UserExternalLink userExternalLink, bool isEditable)
+        {
+            Id = userExternalLink.Id;
+            Name = userExternalLink.Name;
+            this.isEditable = isEditable;
+            Link = userExternalLink.Link;
+            Description = userExternalLink.Description;
+            ImageLink = userExternalLink.ImageLink;
+        }
     }
 }

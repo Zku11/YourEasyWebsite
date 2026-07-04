@@ -11,34 +11,13 @@ namespace YourEasyWebsite.Models.PublicSite
         [StringLength(100)]
         public string Name { get; set; }
 
-        public UserExternalApplicationViewModel ConvertFrom(UserExternalApplication userExternalApplication)
+        public UserExternalApplicationViewModel() { }
+
+        public UserExternalApplicationViewModel(UserExternalApplication userExternalApplication, bool isEditable)
         {
-            if (userExternalApplication is UserExternalLink)
-            {
-                var externalLinkApp = (UserExternalLink)userExternalApplication;
-                return new UserExternalLinkViewModel()
-                {
-                    Id = userExternalApplication.Id,
-                    Name = userExternalApplication.Name,
-                    Link = externalLinkApp.Link,
-                    Description = externalLinkApp.Description,
-                    ImageLink = externalLinkApp.ImageLink
-                };
-            }
-            else if(userExternalApplication is UserSeparator)
-            {
-                var userSeparator = (UserSeparator)userExternalApplication;
-                return new UserSeparatorViewModel()
-                {
-                    Id = userExternalApplication.Id,
-                    Name = userExternalApplication.Name,
-                    Description = userSeparator.Description
-                };
-            }
-            else
-            {
-                return null;
-            }
+            Id = userExternalApplication.Id;
+            Name = userExternalApplication.Name;
+            this.isEditable = isEditable;
         }
     }
 }

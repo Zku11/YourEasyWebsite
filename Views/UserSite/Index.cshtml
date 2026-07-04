@@ -19,11 +19,16 @@
                     {
                         <partial name="_UserPage" model="@navItemModel"/>
                     }
-                    <li class="nav-item fs-4 mx-3 border rounded align-content-center">
-                        <a class="btn fs-3" asp-action="CreateUserPage">
-							<i class="bi bi-plus-circle"></i>
-						</a>
-                    </li>
+					@{
+						if (Model.IsEditable)
+						{
+							<li class="nav-item fs-4 mx-3 border rounded align-content-center">
+								<a class="btn fs-3" asp-action="CreateUserPage">
+									<i class="bi bi-plus-circle"></i>
+								</a>
+							</li>
+						}
+					}
                 </ul>
             </div>
         </div>
@@ -51,46 +56,56 @@
 		}
     }
 </section>
-<section class="row">
-	<button class="btn border rounded border-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
-		<div class="btn fs-3">
-			<i class="bi bi-plus-circle"></i>
+
+@{
+	if (Model.IsEditable)
+	{
+	<section class="row">
+		<button class="btn border rounded border-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
+			<div class="btn fs-3">
+				<i class="bi bi-plus-circle"></i>
+			</div>
+		</button>
+
+		<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+			<div class="offcanvas-header">
+				<h5 class="offcanvas-title" id="offcanvasRightLabel">Agregar función</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+			</div>
+			<div class="offcanvas-body ">
+
+				@{
+					var modela = new AddUserAppPanelViewModel()
+					{
+						PanelName = "Enlaces",
+						PageId = Model.UserPage.Id,
+						PageIndex = Model.UserPage.Order,
+						AllUserApplications = Model.AllUserApplications,
+						applicationType = UserApplicationType.link
+					};
+				}
+
+				<partial name="_AddUserAppPanel" model="@modela"></partial>
+
+				@{
+					var modelb = new AddUserAppPanelViewModel()
+					{
+						PanelName = "Separadores",
+						PageId = Model.UserPage.Id,
+						PageIndex = Model.UserPage.Order,
+						AllUserApplications = Model.AllUserApplications,
+						applicationType = UserApplicationType.separator
+					};
+				}
+
+				<partial name="_AddUserAppPanel" model="@modelb"></partial>
+
+			</div>
 		</div>
-	</button>
+	</section>
+	}
+}
 
-	<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
-		<div class="offcanvas-header">
-			<h5 class="offcanvas-title" id="offcanvasRightLabel">Agregar función</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-		</div>
-		<div class="offcanvas-body ">
 
-			@{
-				var modela = new AddUserAppPanelViewModel()
-				{
-					PanelName = "Enlaces",
-					PageId = Model.UserPage.Id,
-					AllUserApplications = Model.AllUserApplications,
-					applicationType = UserApplicationType.link
-				};
-			}
-
-			<partial name="_AddUserAppPanel" model="@modela"></partial>
-
-			@{
-				var modelb = new AddUserAppPanelViewModel()
-				{
-					PanelName = "Separadores",
-					PageId = Model.UserPage.Id,
-					AllUserApplications = Model.AllUserApplications,
-					applicationType = UserApplicationType.separator
-				};
-			}
-
-			<partial name="_AddUserAppPanel" model="@modelb"></partial>
-
-		</div>
-	</div>
-</section>
 
 

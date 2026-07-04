@@ -15,12 +15,18 @@ namespace YourEasyWebsite.Controllers
         private readonly ApplicationDBContext applicationDBContext;
         private readonly ICurrentUserService currentUserService;
         private readonly IPublicSiteService publicSiteService;
+        private readonly IEditUserSiteService editUserSiteService;
 
-        public UserSiteController(ApplicationDBContext applicationDBContext, ICurrentUserService currentUserService, IPublicSiteService publicSiteService)
+        public UserSiteController(
+            ApplicationDBContext applicationDBContext,
+            ICurrentUserService currentUserService,
+            IPublicSiteService publicSiteService,
+            IEditUserSiteService editUserSiteService)
         {
             this.applicationDBContext = applicationDBContext;
             this.currentUserService = currentUserService;
             this.publicSiteService = publicSiteService;
+            this.editUserSiteService = editUserSiteService;
         }
 
         [AllowAnonymous]
@@ -42,46 +48,15 @@ namespace YourEasyWebsite.Controllers
                 return NotFound();
             }
 
-            var pages = await publicSiteService.GetUserPageByUserSite(userSite.Id);
+            List<UserPage> pages = await publicSiteService.GetUserPagesByUserSite(userId, userSite.Id);
 
-            var userPage = await applicationDBContext.UserPages
-                .Where(up => up.UserSiteId == userSite.Id && up.Order == UserPageIndex)
-                .FirstOrDefaultAsync();
+            UserPage userPage = await publicSiteService.GetUserPageByUserSite(userId, userSite.Id, UserPageIndex);
 
-            var pageViewModel = new UserPageViewModel(userPage);
+            UserPageViewModel pageViewModel = new UserPageViewModel(userPage);
 
-            var userApps = await applicationDBContext.UserPages
-                .Where(s => s.Order == UserPageIndex)
-                .SelectMany(s => s.ExternalApplications)
-                .ToListAsync();
+            List<UserExternalApplication> userApps = await publicSiteService.GetUserApplications(userId, UserPageIndex);
 
-            var userAppsViewModel = new List<UserExternalApplicationViewModel>();
-
-            if (userApps is not null)
-            {
-                foreach (var userApp in userApps)
-                {
-                    if (userApp is UserExternalLink)
-                    {
-                        var externallink = (UserExternalLink)userApp;
-                        userAppsViewModel.Add(new UserExternalLinkViewModel()
-                        {
-                            Id = userApp.Id,
-                            Name = externallink.Name,
-                            Link = externallink.Link,
-                        });
-                    }
-                    else if (userApp is UserSeparator)
-                    {
-                        var separator = (UserSeparator)userApp;
-                        userAppsViewModel.Add(new UserSeparatorViewModel()
-                        {
-                            Id = userApp.Id,
-                            Name = separator.Name
-                        });
-                    }
-                }
-            }
+            List<UserExternalApplicationViewModel>? userAppsViewModel = null;
 
             bool userLogged = false;
 
@@ -90,55 +65,48 @@ namespace YourEasyWebsite.Controllers
                 userLogged = true;
             }
 
-            foreach (var userAppVM in userAppsViewModel)
+            if (userApps is not null)
             {
-                userAppVM.isEditable = userLogged;
+                userAppsViewModel = new List<UserExternalApplicationViewModel>();
+                foreach (var userApp in userApps)
+                {
+                    if (userApp is UserExternalLink)
+                    {
+                        var externallink = (UserExternalLink)userApp;
+                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged));
+                    }
+                    else if (userApp is UserSeparator)
+                    {
+                        var separator = (UserSeparator)userApp;
+                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged));
+                    }
+                }
             }
 
             pageViewModel.ExternalApplications = userAppsViewModel;
 
-            var userPagesNavItems = pages.Select(x => new UserSiteNavItem()
-            {
-                Name = x.Name,
-                Selected = false,
-                Order = x.Order,
-                PageId = x.Id,
-                IsEditable = userLogged
-            }).ToList();
+            var userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged)).ToList();
 
             userPagesNavItems[UserPageIndex].Selected = true;
 
-            List<UserExternalApplication> externalApplications = null;
+            List<UserExternalApplicationViewModel> externalApps = null;
 
             if (userLogged)
             {
-                externalApplications = await applicationDBContext.UserExternalApplications
-                    .Where(s => s.Pages.Any(p => p.UserSite.UserId == userId))
-                    .ToListAsync();
-            }
-
-            List<UserExternalApplicationViewModel> externalApps = new List<UserExternalApplicationViewModel>();
-
-            foreach (var ki in externalApplications)
-            {
-                if (ki is UserExternalLink)
+                externalApps = new List<UserExternalApplicationViewModel>();
+                List<UserExternalApplication> externalApplications = await publicSiteService.GetAllUserApplications(userId);
+                foreach (var externalApplication in externalApplications)
                 {
-                    var name = (UserExternalLink)ki;
-                    externalApps.Add(new UserExternalLinkViewModel()
+                    if (externalApplication is UserExternalLink)
                     {
-                        Id = ki.Id,
-                        Name = ki.Name,
-                        Link = name.Link
-                    });
-                }
-                else if (ki is UserSeparator)
-                {
-                    var name = (UserSeparator)ki;
-                    externalApps.Add(new UserSeparatorViewModel()
+                        var userLink= (UserExternalLink)externalApplication;
+                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged));
+                    }
+                    else if (externalApplication is UserSeparator)
                     {
-                        Id = ki.Id,
-                        Name = ki.Name
-                    });
+                        var userSeparator= (UserSeparator)externalApplication;
+                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged));
+                    }
                 }
             }
 
@@ -147,33 +115,30 @@ namespace YourEasyWebsite.Controllers
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
                 UserSiteNavItems = userPagesNavItems,
                 UserPage = pageViewModel,
-                UserId = urlUserId,
-                AllUserApplications = externalApps
+                UserId = userId,
+                AllUserApplications = externalApps,
+                IsEditable = userLogged
             };
 
             return View(model);
         }
 
-        public async Task<IActionResult> DeleteUserLink(Guid id)
+        public async Task<IActionResult> DeleteUserApplication(Guid id)
         {
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized("Usuario no identificado.");
             }
-
-            var userLinkToDelete = await applicationDBContext.UserExternalApplications
-                .FirstOrDefaultAsync(x => x.Id == id && x.Pages.Any(p => p.UserSite.UserId == userId));
-
-            if (userLinkToDelete == null)
+            var result = await editUserSiteService.DeleteUserApplication(userId, id);
+            if (result)
             {
-                return NotFound("El enlace no existe o no tienes permisos para eliminarlo.");
+                return RedirectToAction("Index");
             }
-
-            applicationDBContext.UserExternalApplications.Remove(userLinkToDelete);
-            await applicationDBContext.SaveChangesAsync();
-
-            return RedirectToAction("Index");
+            else
+            {
+                return NotFound("El elemento no existe o no tienes permisos para eliminarlo.");
+            }
         }
 
         public async Task<IActionResult> DeleteUserPage(Guid PageId)
@@ -184,16 +149,15 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            var userPageToDelete = await applicationDBContext.UserPages.FirstOrDefaultAsync(x => x.Id == PageId && x.UserSite.UserId == userId);
-            if (userPageToDelete == null)
+            var result = await editUserSiteService.DeleteUserPage(userId, PageId);
+            if (result)
             {
-                return NotFound("El enlace no existe o no tienes permisos para eliminarlo.");
+                return RedirectToAction("Index");
             }
-
-            applicationDBContext.UserPages.Remove(userPageToDelete);
-            await applicationDBContext.SaveChangesAsync();
-
-            return RedirectToAction("Index");
+            else
+            {
+                return NotFound("La página no existe o no tienes permisos para eliminarlo.");
+            }
         }
 
         public async Task<IActionResult> CreateUserPage()
@@ -203,64 +167,35 @@ namespace YourEasyWebsite.Controllers
             {
                 return Unauthorized("Usuario no identificado.");
             }
-            var maxOrder = await applicationDBContext.UserPages.Where(up => up.UserSite.UserId == userId).MaxAsync(up => (int?)up.Order) ?? 0;
-            maxOrder++;
-
-            var userSite = await applicationDBContext.UserSites.FirstOrDefaultAsync(x => x.UserId == userId);
-            if (userSite is null) {
-                return StatusCode(500);
-            }
-
-            var userPage = new UserPage()
+            bool result = await editUserSiteService.CreateUserPage(userId);
+            if (result)
             {
-                Name = "Nueva Pagina",
-                Order = maxOrder,
-                UserSite = userSite
-            };
-
-            applicationDBContext.Add(userPage);
-
-            await applicationDBContext.SaveChangesAsync();
-
-            return RedirectToAction("Index", new { UserPageIndex = userPage.Order });
+                return RedirectToAction("Index");
+            }
+            else
+            {
+                return NotFound("Error al crear la página.");
+            }
         }
 
-        public async Task<IActionResult> CreateUserApplication(UserApplicationType userApplicationType, Guid pageId)
+        public async Task<IActionResult> CreateUserApplication(UserApplicationType userApplicationType, Guid pageId, int pageIndex)
         {
-            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
-            if (userPage is null)
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
             {
-                return NotFound("Pagina no encontrada");
+                return Unauthorized("Usuario no identificado.");
             }
 
-            UserExternalApplication userExternalApplication;
-
-            switch (userApplicationType)
+            bool result = await editUserSiteService.CreateUserApplication(userId, userApplicationType, pageId);
+            if (result)
             {
-                case UserApplicationType.link:
-                    userExternalApplication = new UserExternalLink()
-                    {
-                        Pages = new List<UserPage> { userPage },
-                        Name = "Nuevo enlace",
-                        Link = "www",
-                        Description = "Agregar descripción"
-                    };
-                    break;
-                case UserApplicationType.separator:
-                    userExternalApplication = new UserSeparator()
-                    {
-                        Pages = new List<UserPage> { userPage },
-                        Name = "Nuevo separador",
-                        Description = "Agregar descripción"
-                    };
-                    break;
-                default:
-                    return BadRequest();
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex});
+            }
+            else
+            {
+                return NotFound("Error al crear la página.");
             }
 
-            applicationDBContext.Add(userExternalApplication);
-            await applicationDBContext.SaveChangesAsync();
-            return RedirectToAction("Index", new { UserPageIndex = userPage.Order});
         }
 
         public async Task<IActionResult> PlaceUserApplication(Guid userApplicationId, Guid pageId)

@@ -1,12 +1,21 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using YourEasyWebsite.Entities;
 
 namespace YourEasyWebsite.Models.PublicSite
 {
     public class UserSeparatorViewModel : UserExternalApplicationViewModel
     {
-        public Guid Id { get; set; }
-
         [StringLength(200)]
         public string? Description { get; set; }
+
+        public UserSeparatorViewModel() { }
+
+        public UserSeparatorViewModel(UserSeparator userSeparator, bool isEditable)
+        {
+            Id = userSeparator.Id;
+            Name = userSeparator.Name;
+            this.isEditable = isEditable;
+            Description = userSeparator.Description;
+        }
     }
 }
