@@ -1,0 +1,31 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@model UserExternalApplicationViewModel
+
+<div class="row">
+	<div class="col align-content-center ms-3">
+		<span>@Model.Name.ToString()</span>
+	</div>
+	<div class="col-3">
+		<form asp-action="PlaceUserApplication">
+			<input type="hidden" name="id" value="@Model.Id" />
+			<input type="hidden" name="currentPageId" value="@Model.currentPageId" />
+			<button type="submit" class="btn border border-1 rounded m-1 p-1">
+				Agregar
+			</button>
+		</form>
+	</div>
+	<div class="col-2">
+		<form asp-action="DeleteUserApplication">
+			<input type="hidden" name="id" value="@Model.Id" />
+			<button type="submit" class="btn m-1 p-1">
+				<i class="bi bi-trash"></i>
+			</button>
+		</form>
+	</div>
+</div>
+
+
+
+
+
+

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using YourEasyWebsite.Entities;
+using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
 using YourEasyWebsite.Services;
 
@@ -50,7 +51,7 @@ namespace YourEasyWebsite.Controllers
 
             List<UserPage> pages = await publicSiteService.GetUserPagesByUserSite(userId, userSite.Id);
 
-            UserPage userPage = await publicSiteService.GetUserPageByUserSite(userId, userSite.Id, UserPageIndex);
+            UserPage userPage = pages.Where(p => p.Order == UserPageIndex).FirstOrDefault();
 
             UserPageViewModel pageViewModel = new UserPageViewModel(userPage);
 
@@ -81,6 +82,10 @@ namespace YourEasyWebsite.Controllers
                         userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged));
                     }
                 }
+                foreach (var externalApplication in userAppsViewModel)
+                {
+                    externalApplication.currentPageId = userPage.Id;
+                }
             }
 
             pageViewModel.ExternalApplications = userAppsViewModel;
@@ -94,8 +99,8 @@ namespace YourEasyWebsite.Controllers
             if (userLogged)
             {
                 externalApps = new List<UserExternalApplicationViewModel>();
-                List<UserExternalApplication> externalApplications = await publicSiteService.GetAllUserApplications(userId);
-                foreach (var externalApplication in externalApplications)
+                List<UserExternalApplication> allExternalApplications = await publicSiteService.GetAllUserApplications(userId);
+                foreach (var externalApplication in allExternalApplications)
                 {
                     if (externalApplication is UserExternalLink)
                     {
@@ -107,6 +112,10 @@ namespace YourEasyWebsite.Controllers
                         var userSeparator= (UserSeparator)externalApplication;
                         externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged));
                     }
+                }
+                foreach (var externalApplication in externalApps)
+                {
+                    externalApplication.currentPageId = userPage.Id;
                 }
             }
 
@@ -130,14 +139,16 @@ namespace YourEasyWebsite.Controllers
             {
                 return Unauthorized("Usuario no identificado.");
             }
-            var result = await editUserSiteService.DeleteUserApplication(userId, id);
-            if (result)
+
+            GenericServiceResponse<int> result = await editUserSiteService.DeleteUserApplication(userId, id);
+
+            if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
             else
             {
-                return NotFound("El elemento no existe o no tienes permisos para eliminarlo.");
+                return NotFound(result.Message);
             }
         }
 
@@ -149,14 +160,15 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            var result = await editUserSiteService.DeleteUserPage(userId, PageId);
-            if (result)
+            GenericServiceResponse<int> result = await editUserSiteService.DeleteUserPage(userId, PageId);
+
+            if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
             else
             {
-                return NotFound("La página no existe o no tienes permisos para eliminarlo.");
+                return NotFound(result.Message);
             }
         }
 
@@ -167,14 +179,16 @@ namespace YourEasyWebsite.Controllers
             {
                 return Unauthorized("Usuario no identificado.");
             }
-            bool result = await editUserSiteService.CreateUserPage(userId);
-            if (result)
+
+            GenericServiceResponse<int> result = await editUserSiteService.CreateUserPage(userId);
+
+            if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
             else
             {
-                return NotFound("Error al crear la página.");
+                return NotFound(result.Message);
             }
         }
 
@@ -186,65 +200,56 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            bool result = await editUserSiteService.CreateUserApplication(userId, userApplicationType, pageId);
-            if (result)
+            GenericServiceResponse<int> result = await editUserSiteService.CreateUserApplication(userId, userApplicationType, pageId);
+
+            if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = pageIndex});
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
             else
             {
-                return NotFound("Error al crear la página.");
+                return NotFound(result.Message);
             }
-
         }
 
-        public async Task<IActionResult> PlaceUserApplication(Guid userApplicationId, Guid pageId)
+        public async Task<IActionResult> PlaceUserApplication(Guid id, Guid currentPageId)
         {
-            var userApplication = await applicationDBContext.UserExternalApplications
-                .Where(ua => ua.Id == userApplicationId)
-                .Include(ua => ua.Pages)
-                .FirstOrDefaultAsync();
-
-            if (userApplication is null)
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
             {
-                return BadRequest();
+                return Unauthorized("Usuario no identificado.");
             }
 
-            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
+            GenericServiceResponse<int> result = await editUserSiteService.PlaceUserApplication(userId, id, currentPageId);
 
-            if (userPage is null)
+            if (result.Status == ServiceStatus.Success)
             {
-                return BadRequest();
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
-
-            userApplication.Pages.Add(userPage);
-            await applicationDBContext.SaveChangesAsync();
-
-            return RedirectToAction("Index");
+            else
+            {
+                return NotFound(result.Message);
+            }
         }
 
-        public async Task<IActionResult> RemoveUserApplication(Guid userApplicationId, Guid pageId)
+        public async Task<IActionResult> RemoveUserApplication(Guid id, Guid currentPageId)
         {
-            var userApplication = await applicationDBContext.UserExternalApplications
-                .Where(ua => ua.Id == userApplicationId)
-                .Include(ua => ua.Pages)
-                .FirstOrDefaultAsync();
-
-            if (userApplication is null)
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
             {
-                return BadRequest();
+                return Unauthorized("Usuario no identificado.");
             }
 
-            var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId).FirstOrDefaultAsync();
+            GenericServiceResponse<int> result = await editUserSiteService.RemoveUserApplication(userId, id, currentPageId);
 
-            if (userPage is null)
+            if (result.Status == ServiceStatus.Success)
             {
-                return BadRequest();
+                return RedirectToAction("Index", new { UserPageIndex = result.Data});
             }
-
-            userApplication.Pages.Remove(userPage);
-            await applicationDBContext.SaveChangesAsync();
-            return RedirectToAction("Index");
+            else
+            {
+                return NotFound(result.Message);
+            }
         }
     }
 }

@@ -1,30 +1,23 @@
 ﻿@using YourEasyWebsite.Models.PublicSite;
 @model UserSeparatorViewModel;
 
-<div class="row p-3 m-5 border-bottom border-3 text-decoration-none " style="min-height:50px">
-	<div class="col-auto my-auto justify-content-between">
-		<div class="row">
-			<div class="col-12 text-center">
-				<h3 class="fs-3 card-title">
-					@Model.Name
-				</h3>
-			</div>
+<div class="row p-3 m-5 border-bottom border-3 text-decoration-none justify-content-between" style="min-height:50px">
+	<div class="col my-auto">
+		<div class="row align-content-center">
+			<h3 class="fs-3 card-title text-center">
+				@Model.Name
+			</h3>
 		</div>
-		<div class="row mt-2 text-center">
-			<div class="col-12 fs-6">
+		<div class="row mt-2 align-content-center">
+			<h3 class="fs-6 text-center">
 				@Model.Description
-			</div>
+			</h3>
 		</div>
 	</div>
 	@if (Model.isEditable)
 	{
 		<div class="col-1">
-			<form asp-action="DeleteUserApplication">
-				<input type="hidden" asp-for="@Model.Id" />
-				<button type="submit" class="btn" value="borrar">
-					<i class="bi bi-x-circle fs-3"></i>
-				</button>
-			</form>
+			<partial name="_RemoveApplicationForm" model="@Model"></partial>
 		</div>
 	}
 </div>

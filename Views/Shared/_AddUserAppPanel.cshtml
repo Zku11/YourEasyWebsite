@@ -2,7 +2,7 @@
 @model AddUserAppPanelViewModel;
 
 <div class="col-12 border border-2 rounded mb-4">
-	<div class="row m-3 justify-content-between">
+	<div class="row mx-2 my-4 justify-content-between">
 		<div class="col-auto">
 			<span class="fs-5">@Model.PanelName</span>
 		</div>
@@ -13,7 +13,7 @@
 			   asp-route-pageIndex="@Model.PageIndex">Nuevo</a>
 		</div>
 	</div>
-	<div class="row">
+	<div>
 		@{
 			switch (Model.applicationType)
 			{
@@ -24,8 +24,8 @@
 						<ul class="list-unstyled">
 							@foreach (var userLink in userLinks)
 							{
-								<li class="border border-1 rounded m-2 p-1">
-									@userLink.Name.ToString()
+								<li>
+									<partial name="_PlaceApplicationForm" model="@userLink"/>
 								</li>
 							}
 						</ul>
@@ -38,8 +38,8 @@
 						<ul class="list-unstyled">
 							@foreach (var userSeparator in userSeparators)
 							{
-								<li class="border border-1 rounded m-1 p-1">
-									@userSeparator.Name.ToString()
+								<li>
+									<partial name="_PlaceApplicationForm" model="@userSeparator" />
 								</li>
 							}
 						</ul>
