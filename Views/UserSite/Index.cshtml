@@ -106,6 +106,36 @@
 	}
 }
 
+@section Scripts{
+	<script>
+		const appFieldForms = document.querySelectorAll('.app-field-form');
+		let previousValue;
+
+		appFieldForms.forEach((form) => {
+
+			const submitBtn = form.querySelector('.app-field-submit');
+			const inputField = form.querySelector('.app-field');
+			inputField.style.border = 'none';
+
+			inputField.addEventListener('focus', () => {
+				 previousValue = inputField.value;
+				 
+			});
+
+			form.addEventListener('input', () => {
+				//submitBtn.style.display = 'block';
+			});
+
+			form.addEventListener('focusout', () => {
+				if (!form.contains(document.activeElement)) {
+					//submitBtn.style.display = 'none';
+				}
+				inputField.value = previousValue;
+			});
+		});
+	</script>
+}
+
 
 
 

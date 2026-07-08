@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -13,6 +14,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
+        Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
     }
@@ -316,6 +318,83 @@ namespace YourEasyWebsite.Services
                     Message = "Error al remover la aplicación"
                 };
             }
+        }
+
+        public async Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userApplication = await applicationDBContext.UserExternalApplications
+                    .Where(ua => ua.Id == model.UserAppId && ua.Pages.Any(p => p.UserSite.UserId == userId))
+                    .Include(ua => ua.Pages)
+                    .FirstOrDefaultAsync();
+
+                if (userApplication is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Aplicación de usuario no encontrada"
+                    };
+                }
+
+                switch (model.userApplicationType)
+                {
+                    case UserApplicationType.link:
+                        SetField<UserExternalLink>(userApplication, model);
+                        break;
+                    case UserApplicationType.separator:
+                        SetField<UserSeparator>(userApplication, model);
+                        break;
+                    default:
+                        return new GenericServiceResponse<int>()
+                        {
+                            Status = ServiceStatus.Error,
+                            Message = "Campo especificado incorrecto"
+                        };
+                        break;
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = 0
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al editar el campo"
+                };
+            }
+        }
+
+        private GenericServiceResponse<int> SetField<T>(UserExternalApplication userApplication, AppFieldEditViewModel model)
+        {
+            PropertyInfo property = typeof(T).GetProperty(model.FieldName,
+                            BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+            if (property is null)
+            {
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Campo especificado incorrecto"
+                };
+            }
+            object valorConvertido = Convert.ChangeType(model.Value, property.PropertyType);
+            property.SetValue(userApplication, valorConvertido);
+            return new GenericServiceResponse<int>()
+            {
+                Status = ServiceStatus.Success
+            };
         }
     }
 }

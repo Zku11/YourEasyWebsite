@@ -5,12 +5,32 @@
 	<div class="col my-auto">
 		<div class="row align-content-center">
 			<h3 class="fs-3 card-title text-center">
-				@Model.Name
+				@{
+					var partialModel = new AppFieldEditViewModel()
+					{
+						UserAppId = Model.Id,
+						userApplicationType = UserApplicationType.separator,
+						FieldName = "Name",
+						Value = Model.Name,
+						InputStyle = "fs-4 col-9 rounded"
+					};
+				}
+				<partial name="_AppFieldForm" model="@partialModel"></partial>
 			</h3>
 		</div>
 		<div class="row mt-2 align-content-center">
 			<h3 class="fs-6 text-center">
-				@Model.Description
+				@{
+					partialModel = new AppFieldEditViewModel()
+					{
+						UserAppId = Model.Id,
+						userApplicationType = UserApplicationType.separator,
+						FieldName = "Description",
+						Value = Model.Description,
+						InputStyle = "fs-6 col-9 rounded"
+					};
+				}
+				<partial name="_AppFieldForm" model="@partialModel"></partial>
 			</h3>
 		</div>
 	</div>

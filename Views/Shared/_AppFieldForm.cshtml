@@ -1,0 +1,12 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@model AppFieldEditViewModel
+
+<form class="app-field-form row" asp-action="EditUserApplicationField">
+	<input type="hidden" name="UserAppId" value="@Model.UserAppId" />
+	<input type="hidden" name="UserApplicationType" value="@Model.userApplicationType" />
+	<input type="hidden" name="FieldName" value="@Model.FieldName" />
+	<input class="app-field @Model.InputStyle" name="Value" value="@Model.Value" />
+	<button class="app-field-submit btn col-2 border rounded ms-1 d-none" type="submit">
+		OK
+	</button>
+</form>

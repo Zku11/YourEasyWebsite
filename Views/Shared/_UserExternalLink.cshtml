@@ -2,7 +2,7 @@
 @model UserExternalLinkViewModel
 
 <div>
-	<a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="row p-3 m-5 border border-3 border-primary rounded text-decoration-none" style="min-height:50px">
+	<div class="row p-3 m-5 border border-3 border-primary rounded text-decoration-none" style="min-height:50px">
 		@if (Model.ImageLink is not null)
 		{
 			<div class="col-1">
@@ -12,10 +12,20 @@
 		<div class="col-10 my-auto">
 			<div class="row">
 				<div class="col-4">
-					<h3 class="fs-4 card-title">@Model.Name</h3>
+					@{
+						var partialModel = new AppFieldEditViewModel()
+						{
+							UserAppId = Model.Id,
+							userApplicationType = UserApplicationType.link,
+							FieldName = "Name",
+							Value = Model.Name,
+							InputStyle = "fs-4 col-9 rounded"
+						};
+					}
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>
 				<div class="col-8">
-					<h3 class="fs-4 card-title">@Model.Link</h3>
+					<a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="fs-4 card-title">@Model.Link</a>
 				</div>
 			</div>
 			<div class="row mt-2">
@@ -30,5 +40,6 @@
 				<partial name="_RemoveApplicationForm" model="@Model"></partial>
 			</div>
 		}
-	</a>
+	</div>
 </div>
+

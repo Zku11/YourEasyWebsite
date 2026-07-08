@@ -251,5 +251,25 @@ namespace YourEasyWebsite.Controllers
                 return NotFound(result.Message);
             }
         }
+
+        public async Task<IActionResult> EditUserApplicationField(AppFieldEditViewModel model)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, model);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
     }
 }
