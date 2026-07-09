@@ -4,34 +4,36 @@
 <div class="row p-3 m-5 border-bottom border-3 text-decoration-none justify-content-between" style="min-height:50px">
 	<div class="col my-auto">
 		<div class="row align-content-center">
-			<h3 class="fs-3 card-title text-center">
+			<div class="fs-3 card-title text-center">
 				@{
 					var partialModel = new AppFieldEditViewModel()
 					{
-						UserAppId = Model.Id,
-						userApplicationType = UserApplicationType.separator,
+						UserComponentId = Model.Id,
+						UserComponentType = UserComponentType.separator,
 						FieldName = "Name",
 						Value = Model.Name,
-						InputStyle = "fs-4 col-9 rounded"
+						InputStyle = "fs-4 col-9 rounded",
+						IsEditable = Model.isEditable
 					};
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
-			</h3>
+			</div>
 		</div>
 		<div class="row mt-2 align-content-center">
-			<h3 class="fs-6 text-center">
+			<div class="fs-6 text-center">
 				@{
 					partialModel = new AppFieldEditViewModel()
 					{
-						UserAppId = Model.Id,
-						userApplicationType = UserApplicationType.separator,
+						UserComponentId = Model.Id,
+						UserComponentType = UserComponentType.separator,
 						FieldName = "Description",
 						Value = Model.Description,
-						InputStyle = "fs-6 col-9 rounded"
+						InputStyle = "fs-6 col-9 rounded",
+						IsEditable = Model.isEditable
 					};
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
-			</h3>
+			</div>
 		</div>
 	</div>
 	@if (Model.isEditable)

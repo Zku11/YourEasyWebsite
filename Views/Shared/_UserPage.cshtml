@@ -2,13 +2,41 @@
 @model UserSiteNavItem
 
 @{var isActive = Model.Selected ? "text-decoration-underline" : "";}
-<li class="nav-item fs-4 mx-3 border rounded @isActive">
+<li class="nav-item fs-4 mx-3 border rounded">
 	<div class="row">
 		<div class="col-auto">
-			<a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index"
-			   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
-				@Model.Name
-			</a>
+			@{
+				if (Model.IsEditable)
+				{
+					var partialModel = new AppFieldEditViewModel()
+					{
+						UserComponentId = Model.PageId,
+						UserComponentType = UserComponentType.userPage,
+						FieldName = "Name",
+						Value = Model.Name,
+						InputStyle = "fs-4 nav-link text-dark " + isActive,
+						IsEditable = Model.IsEditable
+					};
+					<div class="row justify-content-between">
+						<div class="col-9">
+							<partial name="_AppFieldForm" model="@partialModel"></partial>
+						</div>
+						<div class="col-3">
+							<a class="btn btn-secondary" asp-area="" asp-controller="UserSite" asp-action="Index"
+							   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
+								Ir a
+							</a>
+						</div>
+					</div>
+				}
+				else
+				{
+					<a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index"
+					   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
+						@Model.Name
+					</a>
+				}
+			}
 		</div>
 		@if (Model.IsEditable)
 		{

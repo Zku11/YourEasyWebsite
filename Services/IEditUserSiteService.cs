@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
@@ -10,7 +8,7 @@ namespace YourEasyWebsite.Services
 {
     public interface IEditUserSiteService
     {
-        Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserApplicationType userApplicationType, Guid pageId);
+        Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
@@ -45,6 +43,8 @@ namespace YourEasyWebsite.Services
                         Message = "Aplicación no encontrada."
                     };
                 }
+
+                await applicationDBContext.UserApplicationOrders.Where(x => x.UserApplicationId == applicationToDelete.Id).ExecuteDeleteAsync();
 
                 applicationDBContext.UserExternalApplications.Remove(applicationToDelete);
                 await applicationDBContext.SaveChangesAsync();
@@ -81,6 +81,17 @@ namespace YourEasyWebsite.Services
                         Message = "Página no encontrada."
                     };
                 }
+
+                var itemsToReorder = applicationDBContext.UserPages
+                .Where(x => x.Order > userPageDelete.Order)
+                .OrderBy(x => x.Order)
+                .ToList();
+
+                foreach (var item in itemsToReorder)
+                {
+                    item.Order -= 1;
+                }
+
                 applicationDBContext.UserPages.Remove(userPageDelete);
                 await applicationDBContext.SaveChangesAsync();
                 
@@ -150,7 +161,7 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        public async Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserApplicationType userApplicationType, Guid pageId)
+        public async Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
 
@@ -170,18 +181,20 @@ namespace YourEasyWebsite.Services
 
                 switch (userApplicationType)
                 {
-                    case UserApplicationType.link:
+                    case UserComponentType.link:
                         userExternalApplication = new UserExternalLink()
                         {
+                            Id = Guid.NewGuid(),
                             Pages = new List<UserPage> { userPage },
                             Name = "Nuevo enlace",
                             Link = "www",
                             Description = "Agregar descripción"
                         };
                         break;
-                    case UserApplicationType.separator:
+                    case UserComponentType.separator:
                         userExternalApplication = new UserSeparator()
                         {
+                            Id = Guid.NewGuid(),
                             Pages = new List<UserPage> { userPage },
                             Name = "Nuevo separador",
                             Description = "Agregar descripción"
@@ -195,6 +208,19 @@ namespace YourEasyWebsite.Services
                         };
                 }
 
+                var maxOrder = await applicationDBContext.UserApplicationOrders
+                    .Where(uo => uo.UserPageId == userPage.Id)
+                    .MaxAsync(uo => (int?)uo.Order) ?? -1;
+                maxOrder++;
+
+                UserApplicationOrder order = new UserApplicationOrder()
+                {
+                    Order = maxOrder,
+                    UserPageId = userPage.Id,
+                    UserApplicationId = userExternalApplication.Id
+                };
+
+                applicationDBContext.Add(order);
                 applicationDBContext.Add(userExternalApplication);
                 await applicationDBContext.SaveChangesAsync();
 
@@ -247,7 +273,21 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                var maxOrder = await applicationDBContext.UserApplicationOrders
+                    .Where(uo => uo.UserPageId == userPage.Id)
+                    .MaxAsync(uo => (int?)uo.Order) ?? -1;
+                maxOrder++;
+
+                UserApplicationOrder order = new UserApplicationOrder()
+                {
+                    Order = maxOrder,
+                    UserPageId = userPage.Id,
+                    UserApplicationId = userApplication.Id
+                };
+
+                applicationDBContext.Add(order);
                 userApplication.Pages.Add(userPage);
+
                 await applicationDBContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -299,7 +339,10 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                await applicationDBContext.UserApplicationOrders.Where(x => x.UserApplicationId == userApplication.Id && x.UserPageId == userPage.Id).ExecuteDeleteAsync();
+
                 userApplication.Pages.Remove(userPage);
+
                 await applicationDBContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -326,34 +369,43 @@ namespace YourEasyWebsite.Services
 
             try
             {
-                var userApplication = await applicationDBContext.UserExternalApplications
-                    .Where(ua => ua.Id == model.UserAppId && ua.Pages.Any(p => p.UserSite.UserId == userId))
-                    .Include(ua => ua.Pages)
-                    .FirstOrDefaultAsync();
-
-                if (userApplication is null)
+                switch (model.UserComponentType)
                 {
-                    return new GenericServiceResponse<int>()
-                    {
-                        Status = ServiceStatus.Error,
-                        Message = "Aplicación de usuario no encontrada"
-                    };
-                }
-
-                switch (model.userApplicationType)
-                {
-                    case UserApplicationType.link:
-                        SetField<UserExternalLink>(userApplication, model);
+                    case UserComponentType.link:
+                        var response = await GetUserApplication(userId, model);
+                        if (response.Status == ServiceStatus.Error)
+                        {
+                            return WrongFieldResponse();
+                        }
+                        else
+                        {
+                            SetField<UserExternalLink>(response.Data, model);
+                        }
                         break;
-                    case UserApplicationType.separator:
-                        SetField<UserSeparator>(userApplication, model);
+                    case UserComponentType.separator:
+                        response = await GetUserApplication(userId, model);
+                        if (response.Status == ServiceStatus.Error)
+                        {
+                            return WrongFieldResponse();
+                        }
+                        else
+                        {
+                            SetField<UserSeparator>(response.Data, model);
+                        }
+                        break;
+                    case UserComponentType.userPage:
+                        var responseUserPage = await GetUserPage(userId, model);
+                        if (responseUserPage.Status == ServiceStatus.Error)
+                        {
+                            return WrongPageResponse();
+                        }
+                        else
+                        {
+                            SetField<UserPage>(responseUserPage.Data, model);
+                        }
                         break;
                     default:
-                        return new GenericServiceResponse<int>()
-                        {
-                            Status = ServiceStatus.Error,
-                            Message = "Campo especificado incorrecto"
-                        };
+                        return WrongFieldResponse();
                         break;
                 }
 
@@ -377,7 +429,25 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        private GenericServiceResponse<int> SetField<T>(UserExternalApplication userApplication, AppFieldEditViewModel model)
+        private GenericServiceResponse<int> WrongFieldResponse()
+        {
+            return new GenericServiceResponse<int>()
+            {
+                Status = ServiceStatus.Error,
+                Message = "Campo especificado incorrecto"
+            };
+        }
+
+        private GenericServiceResponse<int> WrongPageResponse()
+        {
+            return new GenericServiceResponse<int>()
+            {
+                Status = ServiceStatus.Error,
+                Message = "Página especificada incorrecta"
+            };
+        }
+
+        private GenericServiceResponse<int> SetField<T>(Object userApplication, AppFieldEditViewModel model)
         {
             PropertyInfo property = typeof(T).GetProperty(model.FieldName,
                             BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
@@ -394,6 +464,45 @@ namespace YourEasyWebsite.Services
             return new GenericServiceResponse<int>()
             {
                 Status = ServiceStatus.Success
+            };
+        }
+
+        private async Task<GenericServiceResponse<UserExternalApplication>> GetUserApplication(string userId, AppFieldEditViewModel model)
+        {
+            var userComponent = await applicationDBContext.UserExternalApplications
+                    .Where(ua => ua.Id == model.UserComponentId && ua.Pages.Any(p => p.UserSite.UserId == userId))
+                    .Include(ua => ua.Pages)
+                    .FirstOrDefaultAsync();
+            if (userComponent is null)
+            {
+                return new GenericServiceResponse<UserExternalApplication>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Aplicación de usuario no encontrada"
+                };
+            }
+            return new GenericServiceResponse<UserExternalApplication>()
+            {
+                Status = ServiceStatus.Success,
+                Data = userComponent
+            };
+        }
+
+        private async Task<GenericServiceResponse<UserPage>> GetUserPage(string userId, AppFieldEditViewModel model)
+        {
+            var userPage = await applicationDBContext.UserPages.Where(up => up.UserSite.UserId == userId && up.Id == model.UserComponentId).FirstOrDefaultAsync();
+            if (userPage is null)
+            {
+                return new GenericServiceResponse<UserPage>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Aplicación de usuario no encontrada"
+                };
+            }
+            return new GenericServiceResponse<UserPage>()
+            {
+                Status = ServiceStatus.Success,
+                Data = userPage
             };
         }
     }

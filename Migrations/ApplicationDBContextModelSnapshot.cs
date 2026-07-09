@@ -233,6 +233,26 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("UserExternalApplicationUserPage");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserApplicationId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("UserPageId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserApplicationOrders");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalApplication", b =>
                 {
                     b.Property<Guid>("Id")

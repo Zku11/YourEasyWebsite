@@ -81,7 +81,7 @@
 						PageId = Model.UserPage.Id,
 						PageIndex = Model.UserPage.Order,
 						AllUserApplications = Model.AllUserApplications,
-						applicationType = UserApplicationType.link
+						applicationType = UserComponentType.link
 					};
 				}
 
@@ -94,7 +94,7 @@
 						PageId = Model.UserPage.Id,
 						PageIndex = Model.UserPage.Order,
 						AllUserApplications = Model.AllUserApplications,
-						applicationType = UserApplicationType.separator
+						applicationType = UserComponentType.separator
 					};
 				}
 
@@ -112,8 +112,6 @@
 		let previousValue;
 
 		appFieldForms.forEach((form) => {
-
-			const submitBtn = form.querySelector('.app-field-submit');
 			const inputField = form.querySelector('.app-field');
 			inputField.style.border = 'none';
 
@@ -122,14 +120,7 @@
 				 
 			});
 
-			form.addEventListener('input', () => {
-				//submitBtn.style.display = 'block';
-			});
-
 			form.addEventListener('focusout', () => {
-				if (!form.contains(document.activeElement)) {
-					//submitBtn.style.display = 'none';
-				}
 				inputField.value = previousValue;
 			});
 		});

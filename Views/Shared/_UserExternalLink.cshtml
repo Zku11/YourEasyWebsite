@@ -15,22 +15,52 @@
 					@{
 						var partialModel = new AppFieldEditViewModel()
 						{
-							UserAppId = Model.Id,
-							userApplicationType = UserApplicationType.link,
+							UserComponentId = Model.Id,
+							UserComponentType = UserComponentType.link,
 							FieldName = "Name",
 							Value = Model.Name,
-							InputStyle = "fs-4 col-9 rounded"
+							InputStyle = "fs-4 col-9 rounded",
+							IsEditable = Model.isEditable
 						};
 					}
 					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>
 				<div class="col-8">
-					<a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="fs-4 card-title">@Model.Link</a>
+					@{
+						if (Model.isEditable)
+						{
+							partialModel = new AppFieldEditViewModel()
+							{
+								UserComponentId = Model.Id,
+								UserComponentType = UserComponentType.link,
+								FieldName = "Link",
+								Value = Model.Link,
+								InputStyle = "fs-4 col-9 rounded",
+								IsEditable = Model.isEditable
+							};
+							<partial name="_AppFieldForm" model="@partialModel"></partial>
+						}
+						else
+						{
+							<a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="fs-4 card-title">@Model.Link</a>
+						}
+					}
 				</div>
 			</div>
 			<div class="row mt-2">
 				<div class="col-12 fs-6">
-					@Model.Description
+					@{
+						partialModel = new AppFieldEditViewModel()
+						{
+							UserComponentId = Model.Id,
+							UserComponentType = UserComponentType.link,
+							FieldName = "Description",
+							Value = Model.Description,
+							InputStyle = "fs-6 col-9 rounded",
+							IsEditable = Model.isEditable
+						};
+					}
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>
 			</div>
 		</div>

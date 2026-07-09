@@ -17,7 +17,7 @@
 		@{
 			switch (Model.applicationType)
 			{
-				case UserApplicationType.link:
+				case UserComponentType.link:
 					var userLinks = Model.AllUserApplications.Where(ua => ua is UserExternalLinkViewModel);
 					if (userLinks is not null)
 					{
@@ -31,7 +31,7 @@
 						</ul>
 					}
 					break;
-				case UserApplicationType.separator:
+				case UserComponentType.separator:
 					var userSeparators = Model.AllUserApplications.Where(ua => ua is UserSeparatorViewModel);
 					if (userSeparators is not null)
 					{

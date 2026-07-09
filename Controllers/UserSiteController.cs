@@ -1,9 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -13,18 +9,15 @@ namespace YourEasyWebsite.Controllers
 {
     public class UserSiteController : Controller
     {
-        private readonly ApplicationDBContext applicationDBContext;
         private readonly ICurrentUserService currentUserService;
         private readonly IPublicSiteService publicSiteService;
         private readonly IEditUserSiteService editUserSiteService;
 
         public UserSiteController(
-            ApplicationDBContext applicationDBContext,
             ICurrentUserService currentUserService,
             IPublicSiteService publicSiteService,
             IEditUserSiteService editUserSiteService)
         {
-            this.applicationDBContext = applicationDBContext;
             this.currentUserService = currentUserService;
             this.publicSiteService = publicSiteService;
             this.editUserSiteService = editUserSiteService;
@@ -61,7 +54,7 @@ namespace YourEasyWebsite.Controllers
 
             bool userLogged = false;
 
-            if (User.Identity != null && User.Identity.IsAuthenticated)
+            if (currentUserService.IsAuthenticated())
             {
                 userLogged = true;
             }
@@ -192,7 +185,7 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> CreateUserApplication(UserApplicationType userApplicationType, Guid pageId, int pageIndex)
+        public async Task<IActionResult> CreateUserApplication(UserComponentType userApplicationType, Guid pageId, int pageIndex)
         {
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))

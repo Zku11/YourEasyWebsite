@@ -8,6 +8,6 @@ namespace YourEasyWebsite.Models.PublicSite
         public Guid PageId { get; set; }
         public int PageIndex { get; set; }
         public List<UserExternalApplicationViewModel> AllUserApplications { get; set; }
-        public UserApplicationType applicationType { get; set; }
+        public UserComponentType applicationType { get; set; }
     }
 }
