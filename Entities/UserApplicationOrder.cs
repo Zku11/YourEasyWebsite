@@ -10,7 +10,9 @@ namespace YourEasyWebsite.Entities
         public int Order { get; set; }
         [Required]
         public Guid UserPageId { get; set; }
+        public UserPage Page { get; set; }
         [Required]
-        public Guid UserApplicationId { get; set; }
+        public Guid UserExternalApplicationId { get; set; }
+        public UserExternalApplication ExternalApplication { get; set; }
     }
 }

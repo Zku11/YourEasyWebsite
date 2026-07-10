@@ -38,8 +38,11 @@ namespace YourEasyWebsite.Services
 
         public async Task<List<UserExternalApplication>> GetUserApplications(string userId, int userPageIndex)
         {
-            return await applicationDBContext.UserPages.Where(s => s.Order == userPageIndex && s.UserSite.UserId == userId)
-                .SelectMany(s => s.ExternalApplications).ToListAsync();
+            return await applicationDBContext.UserApplicationOrders
+                .Where(o => o.Page.Order == userPageIndex && o.Page.UserSite.UserId == userId)
+                .OrderBy(o => o.Order)
+                .Select(o => o.ExternalApplication)
+                .ToListAsync();
         }
 
         public async Task<List<UserExternalApplication>> GetAllUserApplications(string userId)

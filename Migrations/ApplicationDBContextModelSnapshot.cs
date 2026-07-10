@@ -242,13 +242,17 @@ namespace YourEasyWebsite.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("UserApplicationId")
+                    b.Property<Guid>("UserExternalApplicationId")
                         .HasColumnType("char(36)");
 
                     b.Property<Guid>("UserPageId")
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserExternalApplicationId");
+
+                    b.HasIndex("UserPageId");
 
                     b.ToTable("UserApplicationOrders");
                 });
@@ -432,6 +436,25 @@ namespace YourEasyWebsite.Migrations
                         .HasForeignKey("PagesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>
+                {
+                    b.HasOne("YourEasyWebsite.Entities.UserExternalApplication", "ExternalApplication")
+                        .WithMany()
+                        .HasForeignKey("UserExternalApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("YourEasyWebsite.Entities.UserPage", "Page")
+                        .WithMany()
+                        .HasForeignKey("UserPageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExternalApplication");
+
+                    b.Navigation("Page");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>

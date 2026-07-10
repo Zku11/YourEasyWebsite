@@ -11,14 +11,16 @@ namespace YourEasyWebsite.Models.PublicSite
         [StringLength(100)]
         public string Name { get; set; }
         public Guid currentPageId { get; set; }
+        public int pageIndex { get; set; }
 
         public UserExternalApplicationViewModel() { }
 
-        public UserExternalApplicationViewModel(UserExternalApplication userExternalApplication, bool isEditable)
+        public UserExternalApplicationViewModel(UserExternalApplication userExternalApplication, bool isEditable, int pageIndex)
         {
             Id = userExternalApplication.Id;
             Name = userExternalApplication.Name;
             this.isEditable = isEditable;
+            this.pageIndex = pageIndex;
         }
     }
 }

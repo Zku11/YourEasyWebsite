@@ -67,12 +67,12 @@ namespace YourEasyWebsite.Controllers
                     if (userApp is UserExternalLink)
                     {
                         var externallink = (UserExternalLink)userApp;
-                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged));
+                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged, UserPageIndex));
                     }
                     else if (userApp is UserSeparator)
                     {
                         var separator = (UserSeparator)userApp;
-                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged));
+                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex));
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)
@@ -98,12 +98,12 @@ namespace YourEasyWebsite.Controllers
                     if (externalApplication is UserExternalLink)
                     {
                         var userLink= (UserExternalLink)externalApplication;
-                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged));
+                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged, UserPageIndex));
                     }
                     else if (externalApplication is UserSeparator)
                     {
                         var userSeparator= (UserSeparator)externalApplication;
-                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged));
+                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged, UserPageIndex));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -258,6 +258,26 @@ namespace YourEasyWebsite.Controllers
             if (result.Status == ServiceStatus.Success)
             {
                 return RedirectToAction("Index", new { UserPageIndex = result.Data });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
+        public async Task<IActionResult> ChangeUserApplicationOrder(Guid id, Guid currentPageId, int orderOffset, int pageIndex)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.ChangeUserApplicationOrder(userId, id, currentPageId, orderOffset);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex });
             }
             else
             {

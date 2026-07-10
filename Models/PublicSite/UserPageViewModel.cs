@@ -29,13 +29,13 @@ namespace YourEasyWebsite.Models.PublicSite
                     if (userApp is UserExternalLink)
                     {
                         var externalLink = (UserExternalLink)userApp;
-                        userExternalApplicationViewModel = new UserExternalLinkViewModel(externalLink, false);
+                        userExternalApplicationViewModel = new UserExternalLinkViewModel(externalLink, false, userPage.Order);
                         ExternalApplications.Add(userExternalApplicationViewModel);
                     }
                     else if (userApp is UserSeparator)
                     {
                         var userSeparator = (UserSeparator)userApp;
-                        userExternalApplicationViewModel = new UserSeparatorViewModel(userSeparator, false);
+                        userExternalApplicationViewModel = new UserSeparatorViewModel(userSeparator, false, userPage.Order);
                         ExternalApplications.Add(userExternalApplicationViewModel);
                     }
                 }

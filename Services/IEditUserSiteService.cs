@@ -8,6 +8,7 @@ namespace YourEasyWebsite.Services
 {
     public interface IEditUserSiteService
     {
+        Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int newOrder);
         Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
@@ -44,7 +45,7 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
-                await applicationDBContext.UserApplicationOrders.Where(x => x.UserApplicationId == applicationToDelete.Id).ExecuteDeleteAsync();
+                await applicationDBContext.UserApplicationOrders.Where(x => x.UserExternalApplicationId == applicationToDelete.Id).ExecuteDeleteAsync();
 
                 applicationDBContext.UserExternalApplications.Remove(applicationToDelete);
                 await applicationDBContext.SaveChangesAsync();
@@ -217,7 +218,7 @@ namespace YourEasyWebsite.Services
                 {
                     Order = maxOrder,
                     UserPageId = userPage.Id,
-                    UserApplicationId = userExternalApplication.Id
+                    UserExternalApplicationId = userExternalApplication.Id
                 };
 
                 applicationDBContext.Add(order);
@@ -282,7 +283,7 @@ namespace YourEasyWebsite.Services
                 {
                     Order = maxOrder,
                     UserPageId = userPage.Id,
-                    UserApplicationId = userApplication.Id
+                    UserExternalApplicationId = userApplication.Id
                 };
 
                 applicationDBContext.Add(order);
@@ -339,7 +340,7 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
-                await applicationDBContext.UserApplicationOrders.Where(x => x.UserApplicationId == userApplication.Id && x.UserPageId == userPage.Id).ExecuteDeleteAsync();
+                await applicationDBContext.UserApplicationOrders.Where(x => x.UserExternalApplicationId == userApplication.Id && x.UserPageId == userPage.Id).ExecuteDeleteAsync();
 
                 userApplication.Pages.Remove(userPage);
 
@@ -425,6 +426,69 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al editar el campo"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int orderOffset)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userApplicationOrder = await applicationDBContext.UserApplicationOrders.
+                    Where(ao => ao.UserExternalApplicationId == userApplicationId && ao.UserPageId == pageId).FirstOrDefaultAsync();
+
+
+                if (userApplicationOrder is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Aplicación de usuario no encontrada"
+                    };
+                }
+
+                int newOrder = userApplicationOrder.Order;
+                newOrder += orderOffset;
+                if(newOrder < 0)
+                {
+                    newOrder = 0;
+                }
+
+                var otherUserApplicationOrder = await applicationDBContext.UserApplicationOrders.
+                    Where(ao => ao.Order == newOrder && ao.UserPageId == pageId).FirstOrDefaultAsync();
+
+                if(otherUserApplicationOrder is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "La posición objetivo no existe"
+                    };
+                }
+                else
+                {
+                    otherUserApplicationOrder.Order = userApplicationOrder.Order;
+                    userApplicationOrder.Order = newOrder;
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = 0
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al cambiar el orden de la aplicación"
                 };
             }
         }
