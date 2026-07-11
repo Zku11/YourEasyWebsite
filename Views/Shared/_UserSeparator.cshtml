@@ -39,7 +39,8 @@
 	@if (Model.isEditable)
 	{
 		<div class="col-1">
-			<partial name="_RemoveApplicationForm" model="@Model"></partial>
+			<partial name="_RemoveApplicationForm" model="@Model" />
+			<partial name="_ChangeUserAppOrder" model="@Model" />
 		</div>
 	}
 </div>

@@ -47,6 +47,20 @@
 						<i class="bi bi-x-circle fs-3"></i>
 					</button>
 				</form>
+				<form asp-action="ChangeUserPageOrder">
+					<input type="hidden" asp-for="@Model.PageId" />
+					<input type="hidden" name="orderOffset" value="-1" />
+					<button type="submit">
+						<i class="bi bi-arrow-left-short"></i>
+					</button>
+				</form>
+				<form asp-action="ChangeUserPageOrder">
+					<input type="hidden" asp-for="@Model.PageId" />
+					<input type="hidden" name="orderOffset" value="1" />
+					<button type="submit">
+						<i class="bi bi-arrow-right-short"></i>
+					</button>
+				</form>
 			</div>
 		}
 	</div>

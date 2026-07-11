@@ -4,7 +4,6 @@ namespace YourEasyWebsite.Models.PublicSite
 {
     public class UserSiteNavItem
     {
-        public Guid UserPageId { get; set; }
         public string Name { get; set; }
         public bool Selected { get; set; }
         public int Order { get; set; }

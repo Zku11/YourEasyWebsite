@@ -67,25 +67,8 @@
 		@if (Model.isEditable)
 		{
 			<div class="col-1">
-				<partial name="_RemoveApplicationForm" model="@Model"></partial>
-				<form asp-action="ChangeUserApplicationOrder">
-					<input type="hidden" asp-for="@Model.Id" />
-					<input type="hidden" asp-for="@Model.currentPageId" />
-					<input type="hidden" name="pageIndex" value="@Model.pageIndex"/>
-					<input type="hidden" name="orderOffset" value="-1" />
-					<button type="submit">
-						<i class="bi bi-arrow-up-short"></i>
-					</button>
-				</form>
-				<form asp-action="ChangeUserApplicationOrder">
-					<input type="hidden" asp-for="@Model.Id" />
-					<input type="hidden" asp-for="@Model.currentPageId" />
-					<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
-					<input type="hidden" name="orderOffset" value="1" />
-					<button type="submit">
-						<i class="bi bi-arrow-down-short"></i>
-					</button>
-				</form>
+				<partial name="_RemoveApplicationForm" model="@Model" />
+				<partial name="_ChangeUserAppOrder" model="@Model" />
 			</div>
 		}
 	</div>

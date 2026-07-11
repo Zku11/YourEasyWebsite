@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
@@ -9,6 +10,7 @@ namespace YourEasyWebsite.Services
     public interface IEditUserSiteService
     {
         Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int newOrder);
+        Task<GenericServiceResponse<int>> ChangeUserPagerOrder(string userId, Guid pageId, int orderOffset);
         Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
@@ -426,6 +428,54 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al editar el campo"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> ChangeUserPagerOrder(string userId, Guid pageId, int orderOffset)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId && up.UserSite.UserId == userId).FirstOrDefaultAsync();
+
+                if (userPage is null)
+                {
+                    return WrongPageResponse();
+                }
+
+                int newOrder = userPage.Order + orderOffset;
+
+                var otherUserPage = await applicationDBContext.UserPages.Where(up => up.Order == newOrder && up.UserSite.UserId == userId).FirstOrDefaultAsync();
+
+                if (otherUserPage is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Página objetivo incorrecta"
+                    };
+                }
+                otherUserPage.Order = userPage.Order;
+                userPage.Order = newOrder;
+                
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = newOrder
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al cambiar el orden de la página."
                 };
             }
         }

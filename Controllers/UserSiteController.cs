@@ -265,6 +265,26 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
+        public async Task<IActionResult> ChangeUserPageOrder(Guid PageId, int orderOffset)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.ChangeUserPagerOrder(userId, PageId, orderOffset);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
         public async Task<IActionResult> ChangeUserApplicationOrder(Guid id, Guid currentPageId, int orderOffset, int pageIndex)
         {
             string? userId = currentUserService.GetUserId();
