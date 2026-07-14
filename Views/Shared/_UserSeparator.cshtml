@@ -1,10 +1,16 @@
-﻿@using YourEasyWebsite.Models.PublicSite;
+﻿@using YourEasyWebsite.Models.PublicSite
+@using YourEasyWebsite.Entities;
 @model UserSeparatorViewModel;
+
+@{
+	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+}
 
 <div class="row p-3 m-5 border-bottom border-3 text-decoration-none justify-content-between" style="min-height:50px">
 	<div class="col my-auto">
 		<div class="row align-content-center">
-			<div class="fs-3 card-title text-center">
+			<div class="fs-3 text-center">
 				@{
 					var partialModel = new AppFieldEditViewModel()
 					{
@@ -12,11 +18,21 @@
 						UserComponentType = UserComponentType.separator,
 						FieldName = "Name",
 						Value = Model.Name,
-						InputStyle = "fs-4 col-9 rounded",
-						IsEditable = Model.isEditable
+						Classes = "fs-4 col-9 rounded",
+						IsEditable = Model.isEditable,
+						CssStyle = @titleStyle?.Color
 					};
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
+				@if (Model.isEditable)
+				{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = titleStyle,
+						PageIndex = Model.pageIndex
+					};
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				}
 			</div>
 		</div>
 		<div class="row mt-2 align-content-center">
@@ -28,11 +44,21 @@
 						UserComponentType = UserComponentType.separator,
 						FieldName = "Description",
 						Value = Model.Description,
-						InputStyle = "fs-6 col-9 rounded",
-						IsEditable = Model.isEditable
+						Classes = "fs-6 col-9 rounded",
+						IsEditable = Model.isEditable,
+						CssStyle = descriptionStyle.Color
 					};
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
+				@if (Model.isEditable)
+				{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = descriptionStyle,
+						PageIndex = Model.pageIndex
+					};
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				}
 			</div>
 		</div>
 	</div>

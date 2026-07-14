@@ -16,5 +16,6 @@ namespace YourEasyWebsite
         public DbSet<UserExternalLink> UserExternalLinks { get; set; }
         public DbSet<UserSeparator> UserSeparators { get; set; }
         public DbSet<UserApplicationOrder> UserApplicationOrders { get; set; }
+        public DbSet<StylableComponent> StylableComponents { get; set; }
     }
 }

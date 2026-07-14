@@ -124,6 +124,19 @@
 				inputField.value = previousValue;
 			});
 		});
+
+		const changeColorForms = document.querySelectorAll('.change-color-form');
+
+		changeColorForms.forEach(Element => {
+
+			Element.addEventListener('change', () => {
+				Element.submit();
+			});
+
+			let button = Element.querySelector('.submit-color-form');
+			button.style.display = "none";
+		});
+
 	</script>
 }
 

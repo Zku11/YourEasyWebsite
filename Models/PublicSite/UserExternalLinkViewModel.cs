@@ -17,7 +17,7 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public UserExternalLinkViewModel() { }
 
-        public UserExternalLinkViewModel(UserExternalLink userExternalLink, bool isEditable, int pageIndex)
+        public UserExternalLinkViewModel(UserExternalLink userExternalLink, bool isEditable, int pageIndex, List<StylableComponent> styles)
         {
             Id = userExternalLink.Id;
             Name = userExternalLink.Name;
@@ -26,6 +26,7 @@ namespace YourEasyWebsite.Models.PublicSite
             Description = userExternalLink.Description;
             ImageLink = userExternalLink.ImageLink;
             this.pageIndex = pageIndex;
+            this.styles = styles;
         }
     }
 }

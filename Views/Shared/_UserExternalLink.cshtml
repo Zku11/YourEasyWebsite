@@ -1,8 +1,13 @@
 ﻿@using YourEasyWebsite.Models.PublicSite
+@using YourEasyWebsite.Entities;
 @model UserExternalLinkViewModel
 
+@{
+	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+}
+
 <div>
-	<div class="row p-3 m-5 border border-3 border-primary rounded text-decoration-none" style="min-height:50px">
+	<div class="row p-3 m-5 border border-3 border-primary rounded text-decoration-none" style="min-height:50px; background-color:@boxStyle?.Color">
 		@if (Model.ImageLink is not null)
 		{
 			<div class="col-1">
@@ -19,7 +24,7 @@
 							UserComponentType = UserComponentType.link,
 							FieldName = "Name",
 							Value = Model.Name,
-							InputStyle = "fs-4 col-9 rounded",
+							Classes = "fs-4 col-9 rounded",
 							IsEditable = Model.isEditable
 						};
 					}
@@ -35,7 +40,7 @@
 								UserComponentType = UserComponentType.link,
 								FieldName = "Link",
 								Value = Model.Link,
-								InputStyle = "fs-4 col-9 rounded",
+								Classes = "fs-4 col-9 rounded",
 								IsEditable = Model.isEditable
 							};
 							<partial name="_AppFieldForm" model="@partialModel"></partial>
@@ -56,7 +61,7 @@
 							UserComponentType = UserComponentType.link,
 							FieldName = "Description",
 							Value = Model.Description,
-							InputStyle = "fs-6 col-9 rounded",
+							Classes = "fs-6 col-9 rounded",
 							IsEditable = Model.isEditable
 						};
 					}
@@ -69,6 +74,14 @@
 			<div class="col-1">
 				<partial name="_RemoveApplicationForm" model="@Model" />
 				<partial name="_ChangeUserAppOrder" model="@Model" />
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.pageIndex
+					};
+				}
+				<partial name="_EditComponentStyle" model="@styleFormModel" />
 			</div>
 		}
 	</div>

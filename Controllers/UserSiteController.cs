@@ -50,6 +50,8 @@ namespace YourEasyWebsite.Controllers
 
             List<UserExternalApplication> userApps = await publicSiteService.GetUserApplications(userId, UserPageIndex);
 
+            List<StylableComponent> stylableComponents = await publicSiteService.GetAllStyles(userId);
+
             List<UserExternalApplicationViewModel>? userAppsViewModel = null;
 
             bool userLogged = false;
@@ -67,12 +69,14 @@ namespace YourEasyWebsite.Controllers
                     if (userApp is UserExternalLink)
                     {
                         var externallink = (UserExternalLink)userApp;
-                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged, UserPageIndex));
+                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
+                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserSeparator)
                     {
                         var separator = (UserSeparator)userApp;
-                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex));
+                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
+                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex, styles));
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)
@@ -98,12 +102,12 @@ namespace YourEasyWebsite.Controllers
                     if (externalApplication is UserExternalLink)
                     {
                         var userLink= (UserExternalLink)externalApplication;
-                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged, UserPageIndex));
+                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserSeparator)
                     {
                         var userSeparator= (UserSeparator)externalApplication;
-                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged, UserPageIndex));
+                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -294,6 +298,26 @@ namespace YourEasyWebsite.Controllers
             }
 
             GenericServiceResponse<int> result = await editUserSiteService.ChangeUserApplicationOrder(userId, id, currentPageId, orderOffset);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
+        public async Task<IActionResult> EditComponentStyle(StylableComponent component, int pageIndex)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.EditComponentStyle(userId, component);
 
             if (result.Status == ServiceStatus.Success)
             {

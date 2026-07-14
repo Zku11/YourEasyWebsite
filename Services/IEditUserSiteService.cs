@@ -15,6 +15,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
+        Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
         Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
@@ -539,6 +540,47 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al cambiar el orden de la aplicación"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var stylableComponent = applicationDBContext.StylableComponents.Where(sc => sc.Id == style.Id && sc.UserId == userId).FirstOrDefault();
+
+                if (stylableComponent is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Estilo no encontrado"
+                    };
+                }
+
+                stylableComponent.Margin = style.Margin;
+                stylableComponent.Color = style.Color;
+                stylableComponent.BackGroundImage = style.BackGroundImage;
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = 0
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al editar el estilo"
                 };
             }
         }

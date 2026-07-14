@@ -10,6 +10,7 @@ namespace YourEasyWebsite.Services
         Task<UserPage> GetUserPageByUserSite(string userId, Guid userSiteId, int userPageIndex);
         Task<List<UserExternalApplication>> GetUserApplications(string userId, int userPageIndex);
         Task<List<UserExternalApplication>> GetAllUserApplications(string userId);
+        Task<List<StylableComponent>> GetAllStyles(string userId);
     }
 
     public class PublicSiteService : IPublicSiteService
@@ -48,6 +49,11 @@ namespace YourEasyWebsite.Services
         public async Task<List<UserExternalApplication>> GetAllUserApplications(string userId)
         {
             return await applicationDBContext.UserExternalApplications.Where(s => s.Pages.Any(p => p.UserSite.UserId == userId)).ToListAsync();
+        }
+
+        public async Task<List<StylableComponent>> GetAllStyles(string userId)
+        {
+            return await applicationDBContext.StylableComponents.Where(sc => sc.UserId == userId).ToListAsync();
         }
     }
 }

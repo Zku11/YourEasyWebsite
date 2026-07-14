@@ -1,0 +1,11 @@
+﻿@using YourEasyWebsite.Models.PublicSite
+@using YourEasyWebsite.Entities;
+@model ChangeStyleFormViewModel;
+
+<form asp-action="EditComponentStyle" class="change-color-form">
+	<input type="hidden" name="Id" value="@Model.StylableComponent.Id" />
+	<input type="hidden" name="BackGroundImage" value="" />
+	<input type="hidden" name="pageIndex" value="@Model.PageIndex" />
+	<input type="color" name="Color" value="@Model.StylableComponent.Color">
+	<button class="submit-color-form" type="submit">OK</button>
+</form>

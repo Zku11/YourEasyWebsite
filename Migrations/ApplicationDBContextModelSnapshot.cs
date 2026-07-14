@@ -233,6 +233,38 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("UserExternalApplicationUserPage");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.StylableComponent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("BackGroundImage")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Margin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StylableComponentType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserComponentType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("StylableComponents");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -436,6 +468,17 @@ namespace YourEasyWebsite.Migrations
                         .HasForeignKey("PagesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.StylableComponent", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>

@@ -18,7 +18,7 @@ namespace YourEasyWebsite.Entities
         public IdentityUser User { get; set; }
         public UserComponentType UserComponentType { get; set; }
         public StylableComponentType StylableComponentType { get; set; }
-        public string? Color { get; set; }
+        public string Color { get; set; } = "#fff";
         public Margins Margin { get; set; }
         public string? BackGroundImage { get; set; }
     }

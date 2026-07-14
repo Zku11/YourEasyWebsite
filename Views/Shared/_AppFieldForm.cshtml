@@ -8,7 +8,7 @@
 			<input type="hidden" name="UserComponentId" value="@Model.UserComponentId" />
 			<input type="hidden" name="UserComponentType" value="@Model.UserComponentType" />
 			<input type="hidden" name="FieldName" value="@Model.FieldName" />
-			<input class="app-field @Model.InputStyle" name="Value" value="@Model.Value" />
+			<input class="app-field @Model.Classes" style="color:@Model.CssStyle" name="Value" value="@Model.Value" />
 			<button class="app-field-submit btn col-2 border rounded ms-1 d-none" type="submit">
 				OK
 			</button>
@@ -17,7 +17,7 @@
 	else
 	{
 		<div class="row">
-			<h2 class="@Model.InputStyle">@Model.Value</h2>
+			<h2 class="@Model.Classes">@Model.Value</h2>
 		</div>
 	}
 }

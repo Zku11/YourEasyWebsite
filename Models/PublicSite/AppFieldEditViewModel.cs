@@ -6,7 +6,8 @@
         public UserComponentType UserComponentType { get; set; }
         public string FieldName { get; set; }
         public string Value { get; set; }
-        public string InputStyle { get; set; }
+        public string Classes { get; set; } = string.Empty;
         public bool IsEditable { get; set; }
+        public string CssStyle { get; set; } = string.Empty;
     }
 }
