@@ -2,10 +2,10 @@
 @using YourEasyWebsite.Entities;
 @model ChangeStyleFormViewModel;
 
-<form asp-action="EditComponentStyle" class="change-color-form">
+<form asp-action="EditComponentStyle" class="change-color-form w-100 h-100">
 	<input type="hidden" name="Id" value="@Model.StylableComponent.Id" />
 	<input type="hidden" name="BackGroundImage" value="" />
 	<input type="hidden" name="pageIndex" value="@Model.PageIndex" />
-	<input type="color" name="Color" value="@Model.StylableComponent.Color">
-	<button class="submit-color-form" type="submit">OK</button>
+	<input type="color" name="Color" value="@Model.StylableComponent.Color" class="w-100 h-75">
+	<button class="submit-color-form d-none" type="submit">OK</button>
 </form>

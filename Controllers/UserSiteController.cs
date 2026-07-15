@@ -87,7 +87,9 @@ namespace YourEasyWebsite.Controllers
 
             pageViewModel.ExternalApplications = userAppsViewModel;
 
-            var userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged)).ToList();
+            var navStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userPage).ToList();
+
+            var userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged, navStyles)).ToList();
 
             userPagesNavItems[UserPageIndex].Selected = true;
 

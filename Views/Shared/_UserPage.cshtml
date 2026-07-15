@@ -1,67 +1,100 @@
-﻿@using YourEasyWebsite.Models.PublicSite
+﻿@using YourEasyWebsite.Models.PublicSite;
+@using YourEasyWebsite.Entities;
 @model UserSiteNavItem
 
-@{var isActive = Model.Selected ? "text-decoration-underline" : "";}
-<li class="nav-item fs-4 mx-3 border rounded">
-	<div class="row">
-		<div class="col-auto">
-			@{
-				if (Model.IsEditable)
-				{
-					var partialModel = new AppFieldEditViewModel()
-					{
-						UserComponentId = Model.PageId,
-						UserComponentType = UserComponentType.userPage,
-						FieldName = "Name",
-						Value = Model.Name,
-						Classes = "fs-4 nav-link text-dark " + isActive,
-						IsEditable = Model.IsEditable
-					};
-					<div class="row justify-content-between">
-						<div class="col-9">
-							<partial name="_AppFieldForm" model="@partialModel"></partial>
-						</div>
-						<div class="col-3">
-							<a class="btn btn-secondary" asp-area="" asp-controller="UserSite" asp-action="Index"
-							   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
-								Ir a
-							</a>
-						</div>
-					</div>
-				}
-				else
-				{
-					<a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index"
-					   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
-						@Model.Name
-					</a>
-				}
-			}
-		</div>
-		@if (Model.IsEditable)
-		{
-			<div class="col-1">
-				<form asp-action="DeleteUserPage">
-					<input type="hidden" asp-for="@Model.PageId" />
-					<button type="submit" class="btn" value="borrar">
-						<i class="bi bi-x-circle fs-3"></i>
-					</button>
-				</form>
+@{
+	var isActive = Model.Selected ? "text-decoration-underline" : "";
+	var titleStyle = Model.Styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	var boxStyle = Model.Styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+}
+
+<li class="nav-item mx-2 border rounded" style="background-color:@boxStyle?.Color">
+	@if (Model.IsEditable)
+	{
+		<div class="row m-1">
+			<div class="col-auto">
+				<a class="btn btn-secondary" asp-area="" asp-controller="UserSite" asp-action="Index"
+				   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
+					Ir
+				</a>
+			</div>
+			<div class="col-auto">
 				<form asp-action="ChangeUserPageOrder">
 					<input type="hidden" asp-for="@Model.PageId" />
 					<input type="hidden" name="orderOffset" value="-1" />
-					<button type="submit">
+					<button type="submit" class="btn btn-primary">
 						<i class="bi bi-arrow-left-short"></i>
 					</button>
 				</form>
+			</div>
+			<div class="col-auto">
 				<form asp-action="ChangeUserPageOrder">
 					<input type="hidden" asp-for="@Model.PageId" />
 					<input type="hidden" name="orderOffset" value="1" />
-					<button type="submit">
+					<button type="submit" class="btn btn-primary">
 						<i class="bi bi-arrow-right-short"></i>
 					</button>
 				</form>
 			</div>
+			<div class="col-auto">
+				<form asp-action="DeleteUserPage">
+					<input type="hidden" asp-for="@Model.PageId" />
+					<button type="submit" class="btn btn-danger ms-2" value="borrar">
+						<i class="bi bi-x-circle"></i>
+					</button>
+				</form>
+			</div>
+			<div class="col-auto">
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.Order
+					};
+				}
+				<div class="row h-100 p-1 w-100">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				</div>
+			</div>
+		</div>
+	}
+	<div class="row justify-content-between p-3">
+		@{
+			if (Model.IsEditable)
+			{
+				var partialModel = new AppFieldEditViewModel()
+				{
+					UserComponentId = Model.PageId,
+					UserComponentType = UserComponentType.userPage,
+					FieldName = "Name",
+					Value = Model.Name,
+					Classes = "fs-5 nav-link " + isActive,
+					IsEditable = Model.IsEditable,
+					CssStyle = titleStyle.Color
+				};
+					
+				<div class="col-8">
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
+				</div>
+				<div class="col-2">
+					@if (Model.IsEditable)
+					{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = titleStyle,
+							PageIndex = Model.Order
+						};
+						<partial name="_EditComponentStyle" model="@styleFormModel" />
+					}
+				</div>
+			}
+			else
+			{
+				<a class="nav-link" style="color:@titleStyle?.Color" asp-area="" asp-controller="UserSite" asp-action="Index"
+					asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
+					@Model.Name
+				</a>
+			}
 		}
 	</div>
 </li>

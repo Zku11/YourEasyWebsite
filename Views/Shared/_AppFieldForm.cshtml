@@ -4,12 +4,12 @@
 @{
 	if (Model.IsEditable)
 	{
-		<form class="app-field-form" asp-action="EditUserApplicationField">
+		<form class="app-field-form w-100 border rounded mb-3" asp-action="EditUserApplicationField">
 			<input type="hidden" name="UserComponentId" value="@Model.UserComponentId" />
 			<input type="hidden" name="UserComponentType" value="@Model.UserComponentType" />
 			<input type="hidden" name="FieldName" value="@Model.FieldName" />
-			<input class="app-field @Model.Classes" style="color:@Model.CssStyle" name="Value" value="@Model.Value" />
-			<button class="app-field-submit btn col-2 border rounded ms-1 d-none" type="submit">
+			<input class="app-field w-100 @Model.Classes" style="color:@Model.CssStyle" name="Value" value="@Model.Value" />
+			<button class="app-field-submit d-none" type="submit">
 				OK
 			</button>
 		</form>
@@ -17,7 +17,7 @@
 	else
 	{
 		<div class="row">
-			<h2 class="@Model.Classes">@Model.Value</h2>
+			<h2 class="@Model.Classes" style="color:@Model.CssStyle">@Model.Value</h2>
 		</div>
 	}
 }

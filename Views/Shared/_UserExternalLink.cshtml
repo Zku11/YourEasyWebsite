@@ -4,6 +4,8 @@
 
 @{
 	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
 }
 
 <div>
@@ -25,10 +27,26 @@
 							FieldName = "Name",
 							Value = Model.Name,
 							Classes = "fs-4 col-9 rounded",
-							IsEditable = Model.isEditable
+							IsEditable = Model.isEditable,
+							CssStyle = titleStyle.Color
 						};
 					}
-					<partial name="_AppFieldForm" model="@partialModel"></partial>
+					<div class="row">
+						<div class="col">
+							<partial name="_AppFieldForm" model="@partialModel"></partial>
+						</div>
+						<div class="col-2">
+							@if (Model.isEditable)
+							{
+								var styleFormModel = new ChangeStyleFormViewModel()
+								{
+									StylableComponent = titleStyle,
+									PageIndex = Model.pageIndex
+								};
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							}
+						</div>
+					</div>
 				</div>
 				<div class="col-8">
 					@{
@@ -41,9 +59,24 @@
 								FieldName = "Link",
 								Value = Model.Link,
 								Classes = "fs-4 col-9 rounded",
-								IsEditable = Model.isEditable
+								IsEditable = Model.isEditable,
+								CssStyle = titleStyle.Color
 							};
-							<partial name="_AppFieldForm" model="@partialModel"></partial>
+							<div class="row">
+								<div class="col-11">
+									<partial name="_AppFieldForm" model="@partialModel"></partial>
+								</div>
+								<div class="col-1">
+									@{
+										var styleFormModel = new ChangeStyleFormViewModel()
+										{
+											StylableComponent = titleStyle,
+											PageIndex = Model.pageIndex
+										};
+									}
+									<partial name="_EditComponentStyle" model="@styleFormModel" />
+								</div>
+							</div>
 						}
 						else
 						{
@@ -61,19 +94,39 @@
 							UserComponentType = UserComponentType.link,
 							FieldName = "Description",
 							Value = Model.Description,
-							Classes = "fs-6 col-9 rounded",
-							IsEditable = Model.isEditable
+							Classes = "fs-6 rounded",
+							IsEditable = Model.isEditable,
+							CssStyle = descriptionStyle.Color
 						};
 					}
-					<partial name="_AppFieldForm" model="@partialModel"></partial>
+					<div class="row">
+						<div class="col-8">
+							<partial name="_AppFieldForm" model="@partialModel"></partial>
+						</div>
+						<div class="col-1">
+							@if (Model.isEditable)
+							{
+								var styleFormModel = new ChangeStyleFormViewModel()
+								{
+									StylableComponent = descriptionStyle,
+									PageIndex = Model.pageIndex
+								};
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							}
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
 		@if (Model.isEditable)
 		{
-			<div class="col-1">
-				<partial name="_RemoveApplicationForm" model="@Model" />
-				<partial name="_ChangeUserAppOrder" model="@Model" />
+			<div class="col-1 align-items-center">
+				<div class="row h-25 w-100 mb-1">
+					<partial name="_RemoveApplicationForm" model="@Model" />
+				</div>
+				<div class="row h-50 w-100">
+					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
 				@{
 					var styleFormModel = new ChangeStyleFormViewModel()
 					{
@@ -81,7 +134,9 @@
 						PageIndex = Model.pageIndex
 					};
 				}
-				<partial name="_EditComponentStyle" model="@styleFormModel" />
+				<div class="row h-25 p-1 w-100">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				</div>
 			</div>
 		}
 	</div>

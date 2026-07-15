@@ -10,10 +10,11 @@ namespace YourEasyWebsite.Models.PublicSite
         public string UserId { get; set; }
         public bool IsEditable { get; set; }
         public Guid PageId { get; set; }
+        public List<StylableComponent> Styles { get; set; }
 
         public UserSiteNavItem() { }
 
-        public UserSiteNavItem(UserPage userPage, string userId, bool selected, bool isEditable)
+        public UserSiteNavItem(UserPage userPage, string userId, bool selected, bool isEditable, List<StylableComponent> styles)
         {
             Name = userPage.Name;
             Selected = selected;
@@ -21,6 +22,7 @@ namespace YourEasyWebsite.Models.PublicSite
             UserId = userId;
             PageId = userPage.Id;
             IsEditable = isEditable;
+            Styles = styles;
         }
     }
 }
