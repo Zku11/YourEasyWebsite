@@ -10,5 +10,6 @@ namespace YourEasyWebsite.Models.PublicSite
         public string UserId { get; set; }
         public List<UserExternalApplicationViewModel> AllUserApplications { get; set; }
         public bool IsEditable { get; set; }
+        public List<StylableComponent> Styles { get; set; }
     }
 }

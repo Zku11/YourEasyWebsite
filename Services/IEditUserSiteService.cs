@@ -266,6 +266,18 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                var registeredorder = await applicationDBContext.UserApplicationOrders
+                    .Where(ua => ua.UserExternalApplicationId == userApplicationId && ua.UserPageId == pageId).FirstOrDefaultAsync();
+
+                if(registeredorder is not null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Aplicación ya ubicada"
+                    };
+                }
+
                 var userPage = await applicationDBContext.UserPages.Where(up => up.Id == pageId && up.UserSite.UserId == userId).FirstOrDefaultAsync();
 
                 if (userPage is null)
@@ -564,6 +576,7 @@ namespace YourEasyWebsite.Services
                 stylableComponent.Margin = style.Margin;
                 stylableComponent.Color = style.Color;
                 stylableComponent.BackGroundImage = style.BackGroundImage;
+                stylableComponent.BoxCorners = style.BoxCorners;
 
                 await applicationDBContext.SaveChangesAsync();
 

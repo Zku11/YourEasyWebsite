@@ -6,6 +6,18 @@
 	<input type="hidden" name="Id" value="@Model.StylableComponent.Id" />
 	<input type="hidden" name="BackGroundImage" value="" />
 	<input type="hidden" name="pageIndex" value="@Model.PageIndex" />
-	<input type="color" name="Color" value="@Model.StylableComponent.Color" class="w-100 h-75">
+	@if (Model.SetColor)
+	{
+		<input type="color" name="Color" value="@Model.StylableComponent.Color">
+	}
+	@if (Model.SetBoxCorners)
+	{
+		<label for="BoxCorners">Redondear</label>
+		<select name="BoxCorners" asp-for="@Model.StylableComponent.BoxCorners"
+				asp-items="Html.GetEnumSelectList<Corners>()"
+				class="form-select rounded-3">
+			<option value="">-- Seleccione una opción --</option>
+		</select>
+	}
 	<button class="submit-color-form d-none" type="submit">OK</button>
 </form>

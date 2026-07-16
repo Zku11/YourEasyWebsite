@@ -242,7 +242,11 @@ namespace YourEasyWebsite.Migrations
                     b.Property<string>("BackGroundImage")
                         .HasColumnType("longtext");
 
+                    b.Property<int>("BoxCorners")
+                        .HasColumnType("int");
+
                     b.Property<string>("Color")
+                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<int>("Margin")

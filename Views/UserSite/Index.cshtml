@@ -3,7 +3,28 @@
 @model UserSiteIndexViewModel
 
 @{
-    ViewData["Title"] = "User site";
+	ViewData["Title"] = Model.UserSite.Name;
+
+	var boxStyle = Model.Styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+
+	var stylesModel = new ChangeStyleFormViewModel()
+	{
+		PageIndex = Model.UserPage.Order,
+		StylableComponent = boxStyle
+	};
+}
+
+@{
+	if (Model.IsEditable)
+	{
+		<section>
+			<div class="row justify-content-end">
+				<div class="col-1">
+					<partial name="_EditComponentStyle" model="@stylesModel" />
+				</div>
+			</div>
+		</section>
+	}
 }
 
 <header>
@@ -34,7 +55,8 @@
         </div>
 	</nav>
 </header>
-<section>
+
+<section style="background-color:@boxStyle.Color" class="min-vh-100">
     @if (Model.UserPage.ExternalApplications is null)
     {
         <span>Sin contenido</span>
@@ -61,8 +83,9 @@
 	if (Model.IsEditable)
 	{
 	<section class="row">
-		<button class="btn border rounded border-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
-			<div class="btn fs-3">
+		<button class="btn btn-primary position-fixed bottom-0 end-0 m-4 rounded-circle d-flex align-items-center justify-content-center"
+			style="width: 60px; height: 60px; z-index: 1;" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight">
+			<div class="fs-3">
 				<i class="bi bi-plus-circle"></i>
 			</div>
 		</button>

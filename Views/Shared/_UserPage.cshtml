@@ -8,55 +8,63 @@
 	var boxStyle = Model.Styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
 }
 
-<li class="nav-item mx-2 border rounded" style="background-color:@boxStyle?.Color">
+<li class="nav-item mx-2 border rounded @boxStyle?.BoxCornersToString()" style="background-color:@boxStyle?.Color">
 	@if (Model.IsEditable)
 	{
-		<div class="row m-1">
-			<div class="col-auto">
-				<a class="btn btn-secondary" asp-area="" asp-controller="UserSite" asp-action="Index"
-				   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
-					Ir
-				</a>
+		<div class="hover-trigger">
+			<div class="row">
+				<i class="bi bi-pencil-square ms-1"></i>
 			</div>
-			<div class="col-auto">
-				<form asp-action="ChangeUserPageOrder">
-					<input type="hidden" asp-for="@Model.PageId" />
-					<input type="hidden" name="orderOffset" value="-1" />
-					<button type="submit" class="btn btn-primary">
-						<i class="bi bi-arrow-left-short"></i>
-					</button>
-				</form>
-			</div>
-			<div class="col-auto">
-				<form asp-action="ChangeUserPageOrder">
-					<input type="hidden" asp-for="@Model.PageId" />
-					<input type="hidden" name="orderOffset" value="1" />
-					<button type="submit" class="btn btn-primary">
-						<i class="bi bi-arrow-right-short"></i>
-					</button>
-				</form>
-			</div>
-			<div class="col-auto">
-				<form asp-action="DeleteUserPage">
-					<input type="hidden" asp-for="@Model.PageId" />
-					<button type="submit" class="btn btn-danger ms-2" value="borrar">
-						<i class="bi bi-x-circle"></i>
-					</button>
-				</form>
-			</div>
-			<div class="col-auto">
-				@{
-					var styleFormModel = new ChangeStyleFormViewModel()
-					{
-						StylableComponent = boxStyle,
-						PageIndex = Model.Order
-					};
-				}
-				<div class="row h-100 p-1 w-100">
-					<partial name="_EditComponentStyle" model="@styleFormModel" />
+			<div class="row m-1 p-1 rounded-1 hover-hidden position-fixed bg-body-secondary">
+				<div class="col-auto">
+					<a class="btn btn-secondary" asp-area="" asp-controller="UserSite" asp-action="Index"
+					   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId">
+						Ir
+					</a>
+				</div>
+				<div class="col-auto">
+					<form asp-action="ChangeUserPageOrder">
+						<input type="hidden" asp-for="@Model.PageId" />
+						<input type="hidden" name="orderOffset" value="-1" />
+						<button type="submit" class="btn btn-primary">
+							<i class="bi bi-arrow-left-short"></i>
+						</button>
+					</form>
+				</div>
+				<div class="col-auto">
+					<form asp-action="ChangeUserPageOrder">
+						<input type="hidden" asp-for="@Model.PageId" />
+						<input type="hidden" name="orderOffset" value="1" />
+						<button type="submit" class="btn btn-primary">
+							<i class="bi bi-arrow-right-short"></i>
+						</button>
+					</form>
+				</div>
+				<div class="col-auto">
+					<form asp-action="DeleteUserPage">
+						<input type="hidden" asp-for="@Model.PageId" />
+						<button type="submit" class="btn btn-danger ms-2" value="borrar">
+							<i class="bi bi-x-circle"></i>
+						</button>
+					</form>
+				</div>
+				<div class="col-auto">
+					@{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = boxStyle,
+							PageIndex = Model.Order,
+							SetColor = true,
+							SetBoxCorners = true
+						};
+					}
+					<div class="row h-100 p-1 w-100">
+						<partial name="_EditComponentStyle" model="@styleFormModel" />
+					</div>
 				</div>
 			</div>
 		</div>
+		
 	}
 	<div class="row justify-content-between p-3">
 		@{
@@ -72,7 +80,6 @@
 					IsEditable = Model.IsEditable,
 					CssStyle = titleStyle.Color
 				};
-					
 				<div class="col-8">
 					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>
@@ -82,9 +89,17 @@
 						var styleFormModel = new ChangeStyleFormViewModel()
 						{
 							StylableComponent = titleStyle,
-							PageIndex = Model.Order
+							PageIndex = Model.Order,
+							SetColor = true
 						};
-						<partial name="_EditComponentStyle" model="@styleFormModel" />
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="row hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
+						</div>
 					}
 				</div>
 			}

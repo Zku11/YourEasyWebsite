@@ -118,6 +118,8 @@ namespace YourEasyWebsite.Controllers
                 }
             }
 
+            var siteStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userSite).ToList();
+
             var model = new UserSiteIndexViewModel()
             {
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
@@ -125,7 +127,8 @@ namespace YourEasyWebsite.Controllers
                 UserPage = pageViewModel,
                 UserId = userId,
                 AllUserApplications = externalApps,
-                IsEditable = userLogged
+                IsEditable = userLogged,
+                Styles = siteStyles
             };
 
             return View(model);

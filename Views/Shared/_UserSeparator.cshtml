@@ -31,7 +31,8 @@
 					var styleFormModel = new ChangeStyleFormViewModel()
 					{
 						StylableComponent = titleStyle,
-						PageIndex = Model.pageIndex
+						PageIndex = Model.pageIndex,
+						SetColor = true
 					};
 					<partial name="_EditComponentStyle" model="@styleFormModel" />
 				}
@@ -59,7 +60,8 @@
 					var styleFormModel = new ChangeStyleFormViewModel()
 					{
 						StylableComponent = descriptionStyle,
-						PageIndex = Model.pageIndex
+						PageIndex = Model.pageIndex,
+						SetColor = true
 					};
 					<partial name="_EditComponentStyle" model="@styleFormModel" />
 				}

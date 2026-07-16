@@ -7,7 +7,7 @@ namespace YourEasyWebsite.Entities
 
     public enum Margins { m0, m1, m2, m3, m4, m5 }
 
-    public enum Corners { r1, r2, r3, r4, r5, pill, circle }
+    public enum Corners { r0, r1, r2, r3, r4, r5, pill, circle }
 
     public enum Shadow { none, small, medium, large }
 
@@ -21,5 +21,31 @@ namespace YourEasyWebsite.Entities
         public string Color { get; set; } = "#fff";
         public Margins Margin { get; set; }
         public string? BackGroundImage { get; set; }
+        public Corners BoxCorners { get; set; }
+
+        public string BoxCornersToString()
+        {
+            switch (BoxCorners)
+            {
+                case Corners.r0:
+                    return "rounded-0";
+                case Corners.r1:
+                    return "rounded-1";
+                case Corners.r2:
+                    return "rounded-2";
+                case Corners.r3:
+                    return "rounded-3";
+                case Corners.r4:
+                    return "rounded-4";
+                case Corners.r5:
+                    return "rounded-5";
+                case Corners.pill:
+                    return "rounded-pill";
+                case Corners.circle:
+                    return "rounded-circle";
+                default:
+                    return "rounded-0";
+            }
+        }
     }
 }
