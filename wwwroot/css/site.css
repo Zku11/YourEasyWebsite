@@ -43,6 +43,6 @@ input[type="color"]{
 }
 
 .hover-trigger:hover .hover-hidden {
-    opacity: 0.95;
+    opacity: 1;
     visibility: visible;
 }

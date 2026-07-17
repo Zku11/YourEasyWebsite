@@ -7,10 +7,34 @@
 	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
 }
 
-<div class="row p-3 m-5 border-bottom border-5 text-decoration-none justify-content-between" style="min-height:50px">
-	<div class="col">
+<div class="w-100 p-3 border-bottom border-5 text-decoration-none justify-content-between" style="min-height:50px">
+	<!--Box edit-->
+	@if (Model.isEditable)
+	{
+		<div class="hover-trigger mb-5">
+			<div class="row">
+				<div class="col-auto">
+					<i class="bi bi-pencil-square ms-1"></i>
+				</div>
+				<div class="col-2">
+					<span class="fs-6">(Separador)</span>
+				</div>
+			</div>
+			<div class="row hover-hidden position-absolute p-2 rounded bg-light bg-gradient shadow border">
+				<div class="col-auto">
+					<partial name="_RemoveApplicationForm" model="@Model" />
+				</div>
+				<div class="col-auto">
+					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
+			</div>
+		</div>
+
+	}
+	<div class="">
+		<!--Name field-->
 		<div class="row w-100 align-items-center">
-			<div class="fs-3 col-11">
+			<div class="fs-3">
 				@{
 					var partialModel = new AppFieldEditViewModel()
 					{
@@ -25,21 +49,32 @@
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
 			</div>
-			<div class="col-1">
-				@if (Model.isEditable)
-				{
-					var styleFormModel = new ChangeStyleFormViewModel()
-					{
-						StylableComponent = titleStyle,
-						PageIndex = Model.pageIndex,
-						SetColor = true
-					};
-					<partial name="_EditComponentStyle" model="@styleFormModel" />
-				}
-			</div>
+			<!--Name edit-->
+			@if (Model.isEditable)
+			{
+				<div class="col-1">
+					@{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = titleStyle,
+							PageIndex = Model.pageIndex,
+							SetColor = true
+						};
+					}
+					<div class="hover-trigger">
+						<div class="row">
+							<i class="bi bi-pencil-square ms-1"></i>
+						</div>
+						<div class="hover-hidden">
+							<partial name="_EditComponentStyle" model="styleFormModel" />
+						</div>
+					</div>
+				</div>
+			}
 		</div>
+		<!--Description field-->
 		<div class="row mt-2 w-100">
-			<div class="fs-6 col-11">
+			<div class="fs-6">
 				@{
 					partialModel = new AppFieldEditViewModel()
 					{
@@ -54,25 +89,28 @@
 				}
 				<partial name="_AppFieldForm" model="@partialModel"></partial>
 			</div>
-			<div class="col-1">
-				@if (Model.isEditable)
-				{
+			<!--Description edit-->
+			@if (Model.isEditable)
+			{
+				<div class="col-1">
+					@{
 					var styleFormModel = new ChangeStyleFormViewModel()
 					{
 						StylableComponent = descriptionStyle,
 						PageIndex = Model.pageIndex,
 						SetColor = true
 					};
-					<partial name="_EditComponentStyle" model="@styleFormModel" />
-				}
-			</div>
+					}
+					<div class="hover-trigger">
+						<div class="row">
+							<i class="bi bi-pencil-square ms-1"></i>
+						</div>
+						<div class="row hover-hidden">
+							<partial name="_EditComponentStyle" model="@styleFormModel" />
+						</div>
+					</div>
+				</div>
+			}
 		</div>
 	</div>
-	@if (Model.isEditable)
-	{
-		<div class="col-1">
-			<partial name="_RemoveApplicationForm" model="@Model" />
-			<partial name="_ChangeUserAppOrder" model="@Model" />
-		</div>
-	}
 </div>

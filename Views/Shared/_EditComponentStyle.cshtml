@@ -8,16 +8,22 @@
 	<input type="hidden" name="pageIndex" value="@Model.PageIndex" />
 	@if (Model.SetColor)
 	{
-		<input type="color" name="Color" value="@Model.StylableComponent.Color">
+		<div class="row justify-content-between">
+			<label class="form-label col-auto" for="Color">Color:</label>
+			<input class="w-50" type="color" name="Color" value="@Model.StylableComponent.Color">
+		</div>
+	
 	}
 	@if (Model.SetBoxCorners)
 	{
-		<label for="BoxCorners">Redondear</label>
-		<select name="BoxCorners" asp-for="@Model.StylableComponent.BoxCorners"
-				asp-items="Html.GetEnumSelectList<Corners>()"
-				class="form-select rounded-3">
-			<option value="">-- Seleccione una opción --</option>
-		</select>
+		<div class="row justify-content-between">
+			<label for="BoxCorners" class="form-label col-6">Redondear:</label>
+			<select name="BoxCorners" asp-for="@Model.StylableComponent.BoxCorners"
+					asp-items="Html.GetEnumSelectList<Corners>()"
+					class="form-select rounded-3 col-auto w-50">
+				<option value="">-- Seleccione una opción --</option>
+			</select>
+		</div>
 	}
 	<button class="submit-color-form d-none" type="submit">OK</button>
 </form>

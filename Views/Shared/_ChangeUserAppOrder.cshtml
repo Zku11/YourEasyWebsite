@@ -1,21 +1,27 @@
 ﻿@using YourEasyWebsite.Models.PublicSite
 @model UserExternalApplicationViewModel
 
-<form asp-action="ChangeUserApplicationOrder" class="mb-1">
-	<input type="hidden" asp-for="@Model.Id" />
-	<input type="hidden" asp-for="@Model.currentPageId" />
-	<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
-	<input type="hidden" name="orderOffset" value="-1" />
-	<button type="submit" class="btn btn-primary">
-		<i class="bi bi-arrow-up-short"></i>
-	</button>
-</form>
-<form asp-action="ChangeUserApplicationOrder">
-	<input type="hidden" asp-for="@Model.Id" />
-	<input type="hidden" asp-for="@Model.currentPageId" />
-	<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
-	<input type="hidden" name="orderOffset" value="1" />
-	<button type="submit" class="btn btn-primary">
-		<i class="bi bi-arrow-down-short"></i>
-	</button>
-</form>
+<div class="row">
+	<div class="col-6">
+		<form asp-action="ChangeUserApplicationOrder" class="mb-1">
+			<input type="hidden" asp-for="@Model.Id" />
+			<input type="hidden" asp-for="@Model.currentPageId" />
+			<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+			<input type="hidden" name="orderOffset" value="-1" />
+			<button type="submit" class="btn btn-primary btn-sm">
+				<i class="bi bi-arrow-up-short"></i>
+			</button>
+		</form>
+	</div>
+	<div class="col-6">
+		<form asp-action="ChangeUserApplicationOrder">
+			<input type="hidden" asp-for="@Model.Id" />
+			<input type="hidden" asp-for="@Model.currentPageId" />
+			<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+			<input type="hidden" name="orderOffset" value="1" />
+			<button type="submit" class="btn btn-primary btn-sm">
+				<i class="bi bi-arrow-down-short"></i>
+			</button>
+		</form>
+	</div>
+</div>
