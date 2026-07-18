@@ -6,9 +6,11 @@
 	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
 	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
 	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+	var border = boxStyle.ComponentShape == ComponentShape.filled ? "" : "border: 2px solid " + boxStyle.Color;
+	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "";
 }
 
-<div class="row p-3 m-5 border border-3 border-primary @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@boxStyle?.Color;">
+<div class="row p-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @border;">
 
 	@if (Model.isEditable)
 	{
@@ -33,6 +35,7 @@
 					{
 						StylableComponent = boxStyle,
 						PageIndex = Model.pageIndex,
+						SetComponentShape = true,
 						SetColor = true,
 						SetBoxCorners = true
 					};

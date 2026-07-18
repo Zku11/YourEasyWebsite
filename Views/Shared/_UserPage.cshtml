@@ -7,9 +7,11 @@
 	var boxStyle = Model.Styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
 	var activeBackground = Model.Selected? titleStyle?.Color : boxStyle?.Color;
 	var activeText = Model.Selected? boxStyle?.Color : titleStyle?.Color;
+	var backgroundColor = "background-color:" + (boxStyle.ComponentShape == ComponentShape.filled ? activeBackground : "");
+	var border = boxStyle.ComponentShape == ComponentShape.filled ? "border" : Model.Selected ? "border-5 border-bottom" : "";
 }
 
-<li class="nav-item mx-2 border rounded @boxStyle?.BoxCornersToString()" style="background-color:@activeBackground;">
+<li class="nav-item mx-2 @border border-dark rounded @boxStyle?.BoxCornersToString()" style="@backgroundColor; border-color:@activeText;">
 	@if (Model.IsEditable)
 	{
 		<div class="hover-trigger">
@@ -56,7 +58,9 @@
 							StylableComponent = boxStyle,
 							PageIndex = Model.Order,
 							SetColor = true,
-							SetBoxCorners = true
+							SetBoxCorners = true,
+							SetMargin = true,
+							SetComponentShape = true
 						};
 					}
 					<div class="row h-100 p-1 w-100">
@@ -66,7 +70,8 @@
 			</div>
 		</div>
 	}
-	<div class="row justify-content-between p-3">
+	<!--Name field-->
+	<div class="row justify-content-between p-3" style="margin:@boxStyle?.MarginToString();">
 		@{
 			if (Model.IsEditable)
 			{
@@ -83,6 +88,7 @@
 				<div class="col-11">
 					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>
+				<!--Name style-->
 				<div class="col-1">
 					@if (Model.IsEditable)
 					{

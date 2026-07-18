@@ -6,20 +6,42 @@
 	<input type="hidden" name="Id" value="@Model.StylableComponent.Id" />
 	<input type="hidden" name="BackGroundImage" value="" />
 	<input type="hidden" name="pageIndex" value="@Model.PageIndex" />
+
 	@if (Model.SetColor)
 	{
-		<div class="row justify-content-between">
-			<label class="form-label col-auto" for="Color">Color:</label>
+		<div class="row justify-content-between mb-1">
+			<label class="form-label col-auto">Color:</label>
 			<input class="w-50" type="color" name="Color" value="@Model.StylableComponent.Color">
 		</div>
-	
+	}
+	@if (Model.SetComponentShape)
+	{
+		<div class="row justify-content-between mb-1">
+			<label class="form-label col-6">Forma:</label>
+			<select name="ComponentShape" asp-for="@Model.StylableComponent.ComponentShape"
+					asp-items="Html.GetEnumSelectList<ComponentShape>()"
+					class="form-select rounded-3 col-auto w-50">
+				<option value="">-- Seleccione una opción --</option>
+			</select>
+		</div>
 	}
 	@if (Model.SetBoxCorners)
 	{
-		<div class="row justify-content-between">
-			<label for="BoxCorners" class="form-label col-6">Redondear:</label>
+		<div class="row justify-content-between mb-1">
+			<label class="form-label col-6">Redondear:</label>
 			<select name="BoxCorners" asp-for="@Model.StylableComponent.BoxCorners"
 					asp-items="Html.GetEnumSelectList<Corners>()"
+					class="form-select rounded-3 col-auto w-50">
+				<option value="">-- Seleccione una opción --</option>
+			</select>
+		</div>
+	}
+	@if (Model.SetMargin)
+	{
+		<div class="row justify-content-between">
+			<label class="form-label col-6">Margen:</label>
+			<select name="Margin" asp-for="@Model.StylableComponent.Margin"
+					asp-items="Html.GetEnumSelectList<Margins>()"
 					class="form-select rounded-3 col-auto w-50">
 				<option value="">-- Seleccione una opción --</option>
 			</select>

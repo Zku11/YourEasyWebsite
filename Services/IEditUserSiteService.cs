@@ -573,6 +573,7 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                stylableComponent.ComponentShape = style.ComponentShape;
                 stylableComponent.Margin = style.Margin;
                 stylableComponent.Color = style.Color;
                 stylableComponent.BackGroundImage = style.BackGroundImage;

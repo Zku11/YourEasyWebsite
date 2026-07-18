@@ -6,6 +6,7 @@ namespace YourEasyWebsite.Models.PublicSite
     {
         public StylableComponent StylableComponent { get; set; }
         public int PageIndex { get; set; }
+        public bool SetComponentShape { get; set; }
         public bool SetColor { get; set; }
         public bool SetMargin { get; set; }
         public bool SetImage { get; set; }

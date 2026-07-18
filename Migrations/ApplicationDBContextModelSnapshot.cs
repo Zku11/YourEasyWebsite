@@ -249,6 +249,9 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("ComponentShape")
+                        .HasColumnType("int");
+
                     b.Property<int>("Margin")
                         .HasColumnType("int");
 
