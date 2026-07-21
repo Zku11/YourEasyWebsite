@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using YourEasyWebsite.Models.PublicSite;
 
 namespace YourEasyWebsite.Entities
 {
@@ -14,6 +15,7 @@ namespace YourEasyWebsite.Entities
         public List<UserPage>? Pages { get; set; }
 
         public string UserId { get; set; }
+
         public IdentityUser User { get; set; }
     }
 }

@@ -578,6 +578,7 @@ namespace YourEasyWebsite.Services
                 stylableComponent.Color = style.Color;
                 stylableComponent.BackGroundImage = style.BackGroundImage;
                 stylableComponent.BoxCorners = style.BoxCorners;
+                stylableComponent.FontName = style.FontName;
 
                 await applicationDBContext.SaveChangesAsync();
 

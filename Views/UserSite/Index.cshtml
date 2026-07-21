@@ -11,8 +11,21 @@
 	{
 		PageIndex = Model.UserPage.Order,
 		StylableComponent = boxStyle,
-		SetColor = true
+		SetColor = true,
+		SetTextFont = true
 	};
+}
+
+@section Styles {
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="@boxStyle.GetTextFont().GoogleFontsUrl">
+
+	<style>
+		body {
+			font-family: '@boxStyle.GetTextFont().DisplayName', sans-serif;
+		}
+	</style>
 }
 
 <div style="background-color:@boxStyle?.Color;">
@@ -20,14 +33,12 @@
 	@{
 		if (Model.IsEditable)
 		{
-			<section class="hover-trigger ms-5">
+			<section class="hover-trigger">
 				<div class="row">
 					<i class="bi bi-pencil-square"></i>
 				</div>
-				<div class="row hover-hidden">
-					<div class="col-1">
-						<partial name="_EditComponentStyle" model="@stylesModel" />
-					</div>
+				<div class="row w-25 ms-2 hover-hidden hover-trigger p-2 rounded bg-light bg-gradient shadow border">
+					<partial name="_EditComponentStyle" model="@stylesModel" />
 				</div>
 			</section>
 		}

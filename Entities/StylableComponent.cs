@@ -25,6 +25,7 @@ namespace YourEasyWebsite.Entities
         public Margins Margin { get; set; }
         public string? BackGroundImage { get; set; }
         public Corners BoxCorners { get; set; }
+        public FontNames FontName { get; set; }
 
         public string BoxCornersToString()
         {
@@ -69,6 +70,19 @@ namespace YourEasyWebsite.Entities
                     return "2.5em";
                 default:
                     return "0";
+            }
+        }
+
+        public TextFont GetTextFont()
+        {
+            switch (FontName)
+            {
+                case FontNames.Jersey1OCharted:
+                    return new TextFont("Jersey 10 Charted", "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Edu+VIC+WA+NT+Hand:wght@400..700&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jersey+10+Charted&family=Mona+Sans:ital,wght@0,200..900;1,200..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Playwrite+NZ+Guides&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+                case FontNames.PlaywriteNewZealandGuides:
+                    return new TextFont("Edu VIC WA NT Hand", "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Edu+VIC+WA+NT+Hand:wght@400..700&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jersey+10+Charted&family=Mona+Sans:ital,wght@0,200..900;1,200..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Playwrite+NZ+Guides&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+                default:
+                    return new TextFont("Jersey 10 Charted", "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Edu+VIC+WA+NT+Hand:wght@400..700&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jersey+10+Charted&family=Mona+Sans:ital,wght@0,200..900;1,200..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Playwrite+NZ+Guides&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
             }
         }
     }

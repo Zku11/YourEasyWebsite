@@ -47,5 +47,16 @@
 			</select>
 		</div>
 	}
+	@if (Model.SetTextFont)
+	{
+		<div class="row justify-content-between">
+			<label class="form-label col-3">Fuente:</label>
+			<select name="FontName" asp-for="@Model.StylableComponent.FontName"
+					asp-items="Html.GetEnumSelectList<FontNames>()"
+					class="form-select rounded-3 w-50">
+				<option value="">-- Seleccione una opción --</option>
+			</select>
+		</div>
+	}
 	<button class="submit-color-form d-none" type="submit">OK</button>
 </form>

@@ -252,6 +252,9 @@ namespace YourEasyWebsite.Migrations
                     b.Property<int>("ComponentShape")
                         .HasColumnType("int");
 
+                    b.Property<int>("FontName")
+                        .HasColumnType("int");
+
                     b.Property<int>("Margin")
                         .HasColumnType("int");
 

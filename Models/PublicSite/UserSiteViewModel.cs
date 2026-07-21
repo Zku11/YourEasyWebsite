@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using YourEasyWebsite.Entities;
 
 namespace YourEasyWebsite.Models.PublicSite
 {
@@ -14,5 +13,6 @@ namespace YourEasyWebsite.Models.PublicSite
         public string Name { get; set; }
 
         public List<UserPageViewModel>? Pages { get; set; }
+
     }
 }
