@@ -22,7 +22,7 @@
 	<link rel="stylesheet" href="@boxStyle.GetTextFont().GoogleFontsUrl">
 
 	<style>
-		body {
+		.custom-user-font {
 			font-family: '@boxStyle.GetTextFont().DisplayName', sans-serif;
 		}
 	</style>
@@ -73,7 +73,7 @@
 		</nav>
 	</header>
 
-	<section class="min-vh-100">
+	<section class="min-vh-100 w-75 mx-auto">
 		@if (Model.UserPage.ExternalApplications is null)
 		{
 			<span>Sin contenido</span>

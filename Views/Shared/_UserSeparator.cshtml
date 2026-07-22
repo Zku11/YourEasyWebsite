@@ -3,11 +3,32 @@
 @model UserSeparatorViewModel;
 
 @{
+	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
 	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
 	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+	string componentShape;
+	string shadow = "";
+	switch (boxStyle.ComponentShape)
+	{
+		case ComponentShape.filled:
+			componentShape = "";
+			break;
+		case ComponentShape.lines:
+			componentShape = "border-bottom border-5";
+			break;
+		case ComponentShape.shadow:
+			shadow = "box-shadow: 15px 15px rgba(0, 0, 0, 0.3);";
+			componentShape = "";
+			break;
+		default:
+			componentShape = "";
+			break;
+	}
+	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "";
 }
 
-<div class="w-100 p-3 border-bottom border-5 text-decoration-none justify-content-between" style="min-height:50px">
+<div class="w-100 p-3 @componentShape @boxStyle?.BoxCornersToString() text-decoration-none justify-content-between" 
+ style="min-height:50px; background-color:@backgroundColor; @boxStyle.Color; @shadow;">
 	<!--Box edit-->
 	@if (Model.isEditable)
 	{
@@ -26,6 +47,19 @@
 				</div>
 				<div class="col-auto">
 					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.pageIndex,
+						SetComponentShape = true,
+						SetColor = true,
+						SetBoxCorners = true
+					};
+				}
+				<div class="col-auto">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
 				</div>
 			</div>
 		</div>

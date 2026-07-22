@@ -6,11 +6,29 @@
 	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
 	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
 	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
-	var border = boxStyle.ComponentShape == ComponentShape.filled ? "" : "border: 2px solid " + boxStyle.Color;
-	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "";
+	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "#fff";
+
+	string componentShape;
+	string shadow = "";
+	switch (boxStyle.ComponentShape)
+	{
+		case ComponentShape.filled:
+			componentShape = "";
+			break;
+		case ComponentShape.lines:
+			componentShape = "border: 5px solid " + boxStyle.Color;
+			break;
+		case ComponentShape.shadow:
+			shadow = "box-shadow: 15px 15px " + boxStyle.Color + ";";
+			componentShape = "border: 1px solid " + boxStyle.Color;
+			break;
+		default:
+			componentShape = "";
+			break;
+	}
 }
 
-<div class="row p-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @border;">
+<div class="row p-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @componentShape; @shadow;">
 
 	@if (Model.isEditable)
 	{
@@ -51,6 +69,12 @@
 	{
 		<div class="col-1">
 			<img src="@Model.ImageLink" />
+		</div>
+	}
+	else
+	{
+		<div class="col-1 fs-2 mb-2">
+			<i class="bi bi-link-45deg"></i>
 		</div>
 	}
 	<!--Name field-->
@@ -136,7 +160,7 @@
 				else
 				{
 					<!--Link field-->
-					<div class="row w-100">
+					<div class="row w-100 custom-user-font">
 						<a href="@Model.Link" target="_blank" rel="noopener noreferrer" class="fs-4" style="color:@titleStyle.Color">@Model.Link</a>
 					</div>
 				}
