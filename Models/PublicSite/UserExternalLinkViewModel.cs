@@ -18,15 +18,11 @@ namespace YourEasyWebsite.Models.PublicSite
         public UserExternalLinkViewModel() { }
 
         public UserExternalLinkViewModel(UserExternalLink userExternalLink, bool isEditable, int pageIndex, List<StylableComponent> styles)
+            :base(userExternalLink, isEditable, pageIndex, styles)
         {
-            Id = userExternalLink.Id;
-            Name = userExternalLink.Name;
-            this.isEditable = isEditable;
             Link = userExternalLink.Link;
             Description = userExternalLink.Description;
             ImageLink = userExternalLink.ImageLink;
-            this.pageIndex = pageIndex;
-            this.styles = styles;
         }
     }
 }

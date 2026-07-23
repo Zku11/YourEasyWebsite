@@ -78,6 +78,12 @@ namespace YourEasyWebsite.Controllers
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
                         userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex, styles));
                     }
+                    else if (userApp is UserYoutube)
+                    {
+                        var youtube = (UserYoutube)userApp;
+                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
+                        userAppsViewModel.Add(new UserYoutubeViewModel(youtube, userLogged, UserPageIndex, styles));
+                    }
                 }
                 foreach (var externalApplication in userAppsViewModel)
                 {
@@ -110,6 +116,11 @@ namespace YourEasyWebsite.Controllers
                     {
                         var userSeparator= (UserSeparator)externalApplication;
                         externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged, UserPageIndex, null));
+                    }
+                    else if (externalApplication is UserYoutube)
+                    {
+                        var userYoutube = (UserYoutube)externalApplication;
+                        externalApps.Add(new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)

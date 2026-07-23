@@ -13,5 +13,19 @@ namespace YourEasyWebsite.Entities
 
         [MaxLength(2048)]
         public string? ImageLink { get; set; }
+
+
+        public static UserExternalLink CreateNewDefault(Guid id, List<UserPage> Pages)
+        {
+            return new UserExternalLink
+            {
+                Id = id,
+                Pages = Pages,
+                Name = "Nuevo enlace",
+                Link = "www.example.com",
+                Description = "Agregar descripción",
+                ImageLink = null
+            };
+        }
     }
 }

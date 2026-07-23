@@ -17,5 +17,6 @@ namespace YourEasyWebsite
         public DbSet<UserSeparator> UserSeparators { get; set; }
         public DbSet<UserApplicationOrder> UserApplicationOrders { get; set; }
         public DbSet<StylableComponent> StylableComponents { get; set; }
+        public DbSet<UserYoutube> UserYoutubes { get; set; }
     }
 }

@@ -414,6 +414,24 @@ namespace YourEasyWebsite.Migrations
                     b.HasDiscriminator().HasValue("UserSeparator");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserYoutube", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("ChannelId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ChannelName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Followers")
+                        .HasColumnType("int");
+
+                    b.HasDiscriminator().HasValue("UserYoutube");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)

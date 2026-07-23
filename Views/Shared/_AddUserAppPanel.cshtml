@@ -45,6 +45,20 @@
 						</ul>
 					}
 					break;
+				case UserComponentType.userYoutube:
+					var userYoutubes = Model.AllUserApplications.Where(ua => ua is UserYoutubeViewModel);
+					if (userYoutubes is not null)
+					{
+						<ul class="list-unstyled">
+							@foreach (var userYoutube in userYoutubes)
+							{
+								<li>
+									<partial name="_PlaceApplicationForm" model="@userYoutube" />
+								</li>
+							}
+						</ul>
+					}
+					break;
 			}
 
 		}

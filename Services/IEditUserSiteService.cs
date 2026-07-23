@@ -186,23 +186,13 @@ namespace YourEasyWebsite.Services
                 switch (userApplicationType)
                 {
                     case UserComponentType.link:
-                        userExternalApplication = new UserExternalLink()
-                        {
-                            Id = Guid.NewGuid(),
-                            Pages = new List<UserPage> { userPage },
-                            Name = "Nuevo enlace",
-                            Link = "www",
-                            Description = "Agregar descripción"
-                        };
+                        userExternalApplication = UserExternalLink.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
                         break;
                     case UserComponentType.separator:
-                        userExternalApplication = new UserSeparator()
-                        {
-                            Id = Guid.NewGuid(),
-                            Pages = new List<UserPage> { userPage },
-                            Name = "Nuevo separador",
-                            Description = "Agregar descripción"
-                        };
+                        userExternalApplication = UserSeparator.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
+                        break;
+                    case UserComponentType.userYoutube:
+                        userExternalApplication = UserYoutube.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
                         break;
                     default:
                         return new GenericServiceResponse<int>()

@@ -91,6 +91,10 @@
 					{
 						<partial name="_UserSeparator" model="@userApplication" />
 					}
+					else if (userApplication is UserYoutubeViewModel)
+					{
+						<partial name="_UserYoutube" model="@userApplication"/>
+					}
 				</article>
 			}
 		}
@@ -135,6 +139,17 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modelb"></partial>
+						@{
+							var modelc = new AddUserAppPanelViewModel()
+							{
+								PanelName = "Canales de Youtube",
+								PageId = Model.UserPage.Id,
+								PageIndex = Model.UserPage.Order,
+								AllUserApplications = Model.AllUserApplications,
+								applicationType = UserComponentType.userYoutube
+							};
+						}
+					<partial name="_AddUserAppPanel" model="@modelc"></partial>
 				</div>
 			</div>
 		</section>
