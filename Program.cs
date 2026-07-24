@@ -29,6 +29,8 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
     )
 );
 
+builder.Services.AddSingleton<IYouTubeDataApiService, YouTubeDataApiV3Service>();
+
 builder.Services.AddAuthentication();
 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>

@@ -419,15 +419,31 @@ namespace YourEasyWebsite.Migrations
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
 
                     b.Property<string>("ChannelId")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("ChannelName")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int>("Followers")
-                        .HasColumnType("int");
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext");
+
+                    b.Property<long?>("Followers")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Handle")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasColumnType("longtext");
+
+                    b.Property<ulong?>("VideosAmount")
+                        .HasColumnType("bigint unsigned");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserYoutube_Description");
+                        });
 
                     b.HasDiscriminator().HasValue("UserYoutube");
                 });

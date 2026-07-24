@@ -11,6 +11,7 @@ namespace YourEasyWebsite.Services
     {
         Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int newOrder);
         Task<GenericServiceResponse<int>> ChangeUserPagerOrder(string userId, Guid pageId, int orderOffset);
+        Task<GenericServiceResponse<List<StylableComponent>>> CreateDefaultStylesFor(string userId, UserComponentType userComponentType);
         Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
         Task<GenericServiceResponse<int>> CreateUserPage(string userId);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
@@ -542,6 +543,46 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al cambiar el orden de la aplicación"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<List<StylableComponent>>> CreateDefaultStylesFor(string userId, UserComponentType userComponentType)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                List<StylableComponent> stylableComponents = new List<StylableComponent>();
+
+                foreach (var componentType in Enum.GetValues<StylableComponentType>())
+                {
+                    applicationDBContext.Add(new StylableComponent()
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId,
+                        UserComponentType = userComponentType,
+                        StylableComponentType = componentType,
+                        ComponentShape = ComponentShape.lines
+                    });
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<List<StylableComponent>>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = stylableComponents
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<List<StylableComponent>>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al crear los estilos"
                 };
             }
         }

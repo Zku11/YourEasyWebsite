@@ -1,9 +1,100 @@
 ﻿@using YourEasyWebsite.Models.PublicSite;
+@using YourEasyWebsite.Entities;
 @model UserYoutubeViewModel;
 
-<div class="row w-100 p-3 text-decoration-none border rounded-2 bg-light justify-content-between">
-	<i class="bi bi-youtube fs-2"></i>
-	<span>Channel id: @Model.ChannelId</span> |
-	<span>Channel name: @Model.ChannelName</span> |
-	<span>Followers: @Model.Followers</span>
+@{
+	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "#fff";
+
+	string componentShape;
+	string shadow = "";
+	switch (boxStyle.ComponentShape)
+	{
+		case ComponentShape.filled:
+			componentShape = "";
+			break;
+		case ComponentShape.lines:
+			componentShape = "border: 5px solid " + boxStyle.Color;
+			break;
+		case ComponentShape.shadow:
+			shadow = "box-shadow: 15px 15px " + boxStyle.Color + ";";
+			componentShape = "border: 1px solid " + boxStyle.Color;
+			break;
+		default:
+			componentShape = "";
+			break;
+	}
+}
+
+<div class="row p-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @componentShape; @shadow;">
+
+	@if (Model.isEditable)
+	{
+		<div class="hover-trigger mb-3">
+			<div class="row">
+				<div class="col-auto">
+					<i class="bi bi-pencil-square ms-1"></i>
+				</div>
+				<div class="col-2">
+					<span class="fs-6">(Canal de YouTube)</span>
+				</div>
+			</div>
+			<div class="row hover-hidden position-absolute p-2 rounded bg-light bg-gradient shadow border">
+				<div class="col-auto">
+					<partial name="_RemoveApplicationForm" model="@Model" />
+				</div>
+				<div class="col-auto">
+					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.pageIndex,
+						SetComponentShape = true,
+						SetColor = true,
+						SetBoxCorners = true
+					};
+				}
+				<div class="col-auto">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				</div>
+			</div>
+		</div>
+	}
+
+	<div class="row fs-4 ">
+		<div class="col-2">
+			<img src="@Model.PhotoUrl" class="rounded-circle w-100" />
+		</div>
+		<div class="col-10">
+			<div class="row">
+				<div class="col-auto">
+					<i class="bi bi-youtube fs-2" style="color:red"></i>
+				</div>
+				<div class="col-auto">
+					<span class="fs-2 fw-bold">@Model.ChannelName</span>
+				</div>
+			</div>
+			<div class="row mb-3">
+				<div class="col-auto">
+					<span class="fs-5 fw-bold">@Model.Handle</span>
+				</div>
+				<div class="col-auto">
+					<span class="fs-5">@Model.Followers suscriptores</span>
+				</div>
+				<div class="col-auto">
+					<span class="fs-5">@Model.VideosAmount vídeos</span>
+				</div>
+			</div>
+			<div class="row mb-2">
+				<span class="fs-6">@Model.Description</span>
+			</div>
+			<div class="row mb-2">
+				<a class="fs-6" href="@Model.ChannelUrl">Ver en YouTube</a>
+			</div>
+		</div>
+	</div>
 </div>

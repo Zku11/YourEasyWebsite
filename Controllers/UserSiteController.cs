@@ -12,15 +12,18 @@ namespace YourEasyWebsite.Controllers
         private readonly ICurrentUserService currentUserService;
         private readonly IPublicSiteService publicSiteService;
         private readonly IEditUserSiteService editUserSiteService;
+        private readonly IYouTubeDataApiService youTubeDataApiService;
 
         public UserSiteController(
             ICurrentUserService currentUserService,
             IPublicSiteService publicSiteService,
-            IEditUserSiteService editUserSiteService)
+            IEditUserSiteService editUserSiteService,
+            IYouTubeDataApiService youTubeDataApiService)
         {
             this.currentUserService = currentUserService;
             this.publicSiteService = publicSiteService;
             this.editUserSiteService = editUserSiteService;
+            this.youTubeDataApiService = youTubeDataApiService;
         }
 
         [AllowAnonymous]
@@ -80,9 +83,32 @@ namespace YourEasyWebsite.Controllers
                     }
                     else if (userApp is UserYoutube)
                     {
-                        var youtube = (UserYoutube)userApp;
+                        var userYoutube = (UserYoutube)userApp;
+                        if (userYoutube.ChannelId is not null)
+                        {
+                            var channelIdResponse = await youTubeDataApiService.GetIdByHandle("@BelenLion");
+                            var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data);
+                            if (response.Status == ServiceStatus.Success)
+                            {
+                                userYoutube.Followers = response.Data.Followers;
+                                userYoutube.ChannelName = response.Data.ChannelName;
+                                userYoutube.ChannelId = response.Data.ChannelId;
+                                userYoutube.PhotoUrl = response.Data.PhotoUrl;
+                                userYoutube.Handle = response.Data.Handle;
+                                userYoutube.VideosAmount = response.Data.VideosAmount;
+                                userYoutube.Description = response.Data.Description;
+                            }
+                        }
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
-                        userAppsViewModel.Add(new UserYoutubeViewModel(youtube, userLogged, UserPageIndex, styles));
+                        if(styles.Count == 0)
+                        {
+                            var stylesResponse = await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
+                            if (stylesResponse.Status == ServiceStatus.Success)
+                            {
+                                styles = stylesResponse.Data;
+                            }
+                        }
+                        userAppsViewModel.Add(new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles));
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)

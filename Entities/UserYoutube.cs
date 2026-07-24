@@ -2,12 +2,19 @@
 {
     public class UserYoutube : UserExternalApplication
     {
-        public string ChannelId { get; set; }
+        public string? ChannelId { get; set; }
         
-        public string ChannelName { get; set; }
+        public string? ChannelName { get; set; }
 
-        public int Followers { get; set; }
-    
+        public string? Handle { get; set; }
+
+        public string? Description { get; set; }
+
+        public long? Followers { get; set; }
+
+        public ulong? VideosAmount { get; set; }
+
+        public string? PhotoUrl { get; set; }
 
         public static UserYoutube CreateNewDefault(Guid id, List<UserPage> Pages)
         {
@@ -16,7 +23,6 @@
                 Id = id,
                 Pages = Pages,
                 Name = "Mi youtube",
-                ChannelId = "Insertar id canal",
                 ChannelName = "Insertar nombre del canal",
                 Followers = 0
             };
