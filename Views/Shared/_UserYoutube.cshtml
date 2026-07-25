@@ -65,7 +65,19 @@
 		</div>
 	}
 
-	<div class="row fs-4 ">
+	@if(Model.Handle is null)
+	{
+		<form asp-action="RegisterYoutubeChannel">
+			<input type="hidden" name="Id" value="@Model.Id" />
+			<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+			<label for="Handle">Inserta tu nombre de usuario (ejemplo: @@elrubius)</label>
+			<input type="text" name="Handle" />
+			<button type="submit">OK</button>
+		</form>
+	}
+	else
+	{
+		<div class="row fs-4 ">
 		<div class="col-2">
 			<img src="@Model.PhotoUrl" class="rounded-circle w-100" />
 		</div>
@@ -79,11 +91,27 @@
 				</div>
 			</div>
 			<div class="row mb-3">
+				@{
+					if (Model.isEditable)
+					{
+						<div class="col-auto">
+							<form asp-action="RegisterYoutubeChannel">
+								<input type="hidden" name="Id" value="@Model.Id" />
+								<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+								<input type="text" name="Handle" value="@Model.Handle"/>
+								<button class="ms-1 d-none" type="submit">OK</button>
+							</form>
+						</div>
+					}
+					else
+					{
+						<div class="col-auto">
+							<span class="fs-5 fw-bold">@Model.Handle</span>
+						</div>
+					}
+				}
 				<div class="col-auto">
-					<span class="fs-5 fw-bold">@Model.Handle</span>
-				</div>
-				<div class="col-auto">
-					<span class="fs-5">@Model.Followers suscriptores</span>
+					<span class="fs-5">@Model.FormatFollowers() suscriptores</span>
 				</div>
 				<div class="col-auto">
 					<span class="fs-5">@Model.VideosAmount vídeos</span>
@@ -97,4 +125,5 @@
 			</div>
 		</div>
 	</div>
+	}
 </div>

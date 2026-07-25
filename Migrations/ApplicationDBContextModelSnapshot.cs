@@ -433,6 +433,9 @@ namespace YourEasyWebsite.Migrations
                     b.Property<string>("Handle")
                         .HasColumnType("longtext");
 
+                    b.Property<DateTime?>("LastUpdated")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("longtext");
 

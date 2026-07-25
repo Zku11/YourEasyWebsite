@@ -19,16 +19,20 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
         Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
+        Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
+        Task<GenericServiceResponse<UserYoutube>> UpdateYoutubeChannel(string userId, Guid id);
     }
 
     public class EditUserSiteService : IEditUserSiteService
     {
         private readonly ApplicationDBContext applicationDBContext;
+        private readonly IYouTubeDataApiService youTubeDataApiService;
 
-        public EditUserSiteService(ApplicationDBContext applicationDBContext)
+        public EditUserSiteService(ApplicationDBContext applicationDBContext, IYouTubeDataApiService youTubeDataApiService)
         {
             this.applicationDBContext = applicationDBContext;
+            this.youTubeDataApiService = youTubeDataApiService;
         }
 
         public async Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId)
@@ -627,6 +631,147 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al editar el estilo"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userYoutube = await applicationDBContext.UserYoutubes
+                    .Where(uy => uy.Pages.Any(p => p.UserSite.UserId == userId) && uy.Id == id).FirstOrDefaultAsync();
+
+                if(userYoutube is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Aplicación de youtube de usuario no encontrada"
+                    };
+                }
+                
+                userYoutube.Handle = Handle;
+
+                var channelIdResponse = await youTubeDataApiService.GetIdByHandle(Handle);
+                if (channelIdResponse.Status == ServiceStatus.Error)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = channelIdResponse.Message
+                    };
+                }
+
+                var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data);
+                if (response.Status == ServiceStatus.Success)
+                {
+                    userYoutube.Followers = response.Data.Followers;
+                    userYoutube.ChannelName = response.Data.ChannelName;
+                    userYoutube.ChannelId = response.Data.ChannelId;
+                    userYoutube.PhotoUrl = response.Data.PhotoUrl;
+                    userYoutube.Handle = response.Data.Handle;
+                    userYoutube.VideosAmount = response.Data.VideosAmount;
+                    userYoutube.Description = response.Data.Description;
+                    userYoutube.LastUpdated = DateTime.Today;
+                }
+                else
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = response.Message
+                    };
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = 0
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al registrar el perfil de youtube"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<UserYoutube>> UpdateYoutubeChannel(string userId, Guid id)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userYoutube = await applicationDBContext.UserYoutubes
+                    .Where(uy => uy.Pages.Any(p => p.UserSite.UserId == userId) && uy.Id == id).FirstOrDefaultAsync();
+
+                if (userYoutube is null)
+                {
+                    return new GenericServiceResponse<UserYoutube>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Aplicación de youtube de usuario no encontrada"
+                    };
+                }
+
+                DateTime lastUpdated = (DateTime)userYoutube.LastUpdated;
+
+                if ((lastUpdated - DateTime.Today.Date).Days < 1)
+                {
+                    return new GenericServiceResponse<UserYoutube>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "No es necesario actualizar la info del canal"
+                    };
+                }
+
+                var response = await youTubeDataApiService.GetYouTubeChannelData(userYoutube.ChannelId);
+                if (response.Status == ServiceStatus.Success)
+                {
+                    userYoutube.Followers = response.Data.Followers;
+                    userYoutube.ChannelName = response.Data.ChannelName;
+                    userYoutube.ChannelId = response.Data.ChannelId;
+                    userYoutube.PhotoUrl = response.Data.PhotoUrl;
+                    userYoutube.Handle = response.Data.Handle;
+                    userYoutube.VideosAmount = response.Data.VideosAmount;
+                    userYoutube.Description = response.Data.Description;
+                    userYoutube.LastUpdated = DateTime.Today;
+                }
+                else
+                {
+                    return new GenericServiceResponse<UserYoutube>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = response.Message
+                    };
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<UserYoutube>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = userYoutube
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<UserYoutube>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al registrar el perfil de youtube"
                 };
             }
         }

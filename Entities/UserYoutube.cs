@@ -16,6 +16,8 @@
 
         public string? PhotoUrl { get; set; }
 
+        public DateTime? LastUpdated { get; set; }
+
         public static UserYoutube CreateNewDefault(Guid id, List<UserPage> Pages)
         {
             return new UserYoutube

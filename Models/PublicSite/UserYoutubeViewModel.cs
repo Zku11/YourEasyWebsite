@@ -20,6 +20,20 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public string ChannelUrl => $"https://youtube.com/{Handle}";
 
+        public string FormatFollowers()
+        {
+            if (Followers >= 1000000000)
+                return (Followers / 1000000000) + "B";
+
+            if (Followers >= 1000000)
+                return (Followers / 1000000) + "M";
+
+            if (Followers >= 1000)
+                return (Followers / 1000) + "k";
+
+            return Followers.ToString();
+        }
+
         public UserYoutubeViewModel() { }
 
         public UserYoutubeViewModel(UserYoutube userYoutube, bool isEditable, int pageIndex, List<StylableComponent> styles) 

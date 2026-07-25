@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -12,7 +13,6 @@ namespace YourEasyWebsite.Controllers
         private readonly ICurrentUserService currentUserService;
         private readonly IPublicSiteService publicSiteService;
         private readonly IEditUserSiteService editUserSiteService;
-        private readonly IYouTubeDataApiService youTubeDataApiService;
 
         public UserSiteController(
             ICurrentUserService currentUserService,
@@ -23,7 +23,6 @@ namespace YourEasyWebsite.Controllers
             this.currentUserService = currentUserService;
             this.publicSiteService = publicSiteService;
             this.editUserSiteService = editUserSiteService;
-            this.youTubeDataApiService = youTubeDataApiService;
         }
 
         [AllowAnonymous]
@@ -83,21 +82,15 @@ namespace YourEasyWebsite.Controllers
                     }
                     else if (userApp is UserYoutube)
                     {
-                        var userYoutube = (UserYoutube)userApp;
-                        if (userYoutube.ChannelId is not null)
+                        UserYoutube userYoutube;
+                        var tryUpdateChannelInfo = await editUserSiteService.UpdateYoutubeChannel(userId, userApp.Id);
+                        if (tryUpdateChannelInfo.Status == ServiceStatus.Success)
                         {
-                            var channelIdResponse = await youTubeDataApiService.GetIdByHandle("@BelenLion");
-                            var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data);
-                            if (response.Status == ServiceStatus.Success)
-                            {
-                                userYoutube.Followers = response.Data.Followers;
-                                userYoutube.ChannelName = response.Data.ChannelName;
-                                userYoutube.ChannelId = response.Data.ChannelId;
-                                userYoutube.PhotoUrl = response.Data.PhotoUrl;
-                                userYoutube.Handle = response.Data.Handle;
-                                userYoutube.VideosAmount = response.Data.VideosAmount;
-                                userYoutube.Description = response.Data.Description;
-                            }
+                            userYoutube = tryUpdateChannelInfo.Data;
+                        }
+                        else
+                        {
+                            userYoutube = (UserYoutube)userApp;
                         }
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
                         if(styles.Count == 0)
@@ -371,5 +364,24 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
+        public async Task<IActionResult> RegisterYoutubeChannel(Guid Id, string Handle, int pageIndex)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.RegisterYoutubeChannel(userId, Id, Handle);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
     }
 }

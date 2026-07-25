@@ -15,7 +15,6 @@ namespace YourEasyWebsite.Services
     {
         private const string ApiKey = "AIzaSyBOkbFNrHlWYKaar3kzc2JYsuu_ZV6GPe8";
 
-
         public async Task<GenericServiceResponse<UserYoutubeViewModel>> GetYouTubeChannelData(string channelId)
         {
             var youtubeService = new YouTubeService(new BaseClientService.Initializer()
@@ -96,7 +95,7 @@ namespace YourEasyWebsite.Services
                 return new GenericServiceResponse<string>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = "Id no encontrado"
+                    Message = "Canal no encontrado"
                 };
             }
             catch (Exception ex)
@@ -104,9 +103,47 @@ namespace YourEasyWebsite.Services
                 return new GenericServiceResponse<string>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = $"Error al consultar la API de YouTube"
+                    Message = "Error al consultar la API de YouTube"
                 };
             }
         }
+
+        /*public async Task<GenericServiceResponse<int>> GetChannelVideos(string channelId, int maxResultados = 10)
+        {
+            var youtubeService = new YouTubeService(new BaseClientService.Initializer()
+            {
+                ApiKey = ApiKey,
+                ApplicationName = "YourEasyWebsite"
+            });
+
+            // 2. Crear la solicitud de búsqueda restringida a ese canal
+            var searchRequest = youtubeService.Search.List("snippet");
+
+            // Filtros clave:
+            searchRequest.ChannelId = channelId; // <--- ID del canal específico (ej: "UC...")
+            searchRequest.Type = "video";        // Trae solo videos individuales (ignora listas y canales)
+            searchRequest.Order = SearchResource.ListRequest.OrderEnum.ViewCount; // <--- Ordena por más vistos
+            searchRequest.MaxResults = maxResultados;
+
+            var searchResponse = await searchRequest.ExecuteAsync();
+
+            if (!searchResponse.Items.Any()) return new List<VideoPopularDto>();
+
+            // 3. Extraer los IDs encontrados para consultar las estadísticas reales y estables de visitas
+            var videoIds = searchResponse.Items.Select(item => item.Id.VideoId).ToList();
+            var videoRequest = youtubeService.Videos.List("statistics,snippet");
+            videoRequest.Id = string.Join(",", videoIds);
+            var videoResponse = await videoRequest.ExecuteAsync();
+
+            // 4. Mapear y aplicar tu lógica de formateo de números (16k, 1M, etc.)
+            return videoResponse.Items.Select(v => new VideoPopularDto
+            {
+                Id = v.Id,
+                Titulo = v.Snippet.Title,
+                Canal = v.Snippet.ChannelTitle,
+                UrlMiniatura = v.Snippet.Thumbnails.High?.Url ?? v.Snippet.Thumbnails.Medium?.Url,
+                VistasFormateadas = (long)(v.Statistics.ViewCount ?? 0)// Tu formateador
+            }).ToList();
+        }*/
     }
 }
