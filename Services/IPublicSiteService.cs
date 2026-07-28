@@ -11,6 +11,7 @@ namespace YourEasyWebsite.Services
         Task<List<UserExternalApplication>> GetUserApplications(string userId, int userPageIndex);
         Task<List<UserExternalApplication>> GetAllUserApplications(string userId);
         Task<List<StylableComponent>> GetAllStyles(string userId);
+        Task<List<YouTubeVideo>> GetYoutubeVideos(Guid userYoutubeId);
     }
 
     public class PublicSiteService : IPublicSiteService
@@ -54,6 +55,11 @@ namespace YourEasyWebsite.Services
         public async Task<List<StylableComponent>> GetAllStyles(string userId)
         {
             return await applicationDBContext.StylableComponents.Where(sc => sc.UserId == userId).ToListAsync();
+        }
+
+        public async Task<List<YouTubeVideo>> GetYoutubeVideos(Guid userYoutubeId)
+        {
+            return await applicationDBContext.YouTubeVideos.Where(yv => yv.UserYoutubeId == userYoutubeId).ToListAsync();
         }
     }
 }

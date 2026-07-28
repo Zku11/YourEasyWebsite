@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using Google.Apis.YouTube.v3;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using YourEasyWebsite.Entities;
@@ -17,7 +18,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
         Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
-        Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model);
+        Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEdit model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
@@ -374,7 +375,7 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        public async Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEditViewModel model)
+        public async Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEdit model)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
 
@@ -390,7 +391,7 @@ namespace YourEasyWebsite.Services
                         }
                         else
                         {
-                            SetField<UserExternalLink>(response.Data, model);
+                            SetField<UserExternalLink>(response.Data, model.FieldName, model.Value);
                         }
                         break;
                     case UserComponentType.separator:
@@ -401,7 +402,19 @@ namespace YourEasyWebsite.Services
                         }
                         else
                         {
-                            SetField<UserSeparator>(response.Data, model);
+                            SetField<UserSeparator>(response.Data, model.FieldName, model.Value);
+                        }
+                        break;
+                    case UserComponentType.userYoutube:
+                        response = await GetUserApplication(userId, model);
+                        
+                        if (response.Status == ServiceStatus.Error)
+                        {
+                            return WrongFieldResponse();
+                        }
+                        else
+                        {
+                            SetField<UserYoutube>(response.Data, model.FieldName, model.Value);
                         }
                         break;
                     case UserComponentType.userPage:
@@ -412,7 +425,7 @@ namespace YourEasyWebsite.Services
                         }
                         else
                         {
-                            SetField<UserPage>(responseUserPage.Data, model);
+                            SetField<UserPage>(responseUserPage.Data, model.FieldName, model.Value);
                         }
                         break;
                     default:
@@ -429,13 +442,13 @@ namespace YourEasyWebsite.Services
                     Data = 0
                 };
             }
-            catch (Exception)
+            catch (Exception e)
             {
                 await transaction.RollbackAsync();
                 return new GenericServiceResponse<int>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = "Error al editar el campo"
+                    Message = "Error al editar el campo: " + e.Message
                 };
             }
         }
@@ -665,7 +678,7 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
-                var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data);
+                var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data, userYoutube.VideosOrderParam);
                 if (response.Status == ServiceStatus.Success)
                 {
                     userYoutube.Followers = response.Data.Followers;
@@ -735,7 +748,7 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
-                var response = await youTubeDataApiService.GetYouTubeChannelData(userYoutube.ChannelId);
+                var response = await youTubeDataApiService.GetYouTubeChannelData(userYoutube.ChannelId, userYoutube.VideosOrderParam);
                 if (response.Status == ServiceStatus.Success)
                 {
                     userYoutube.Followers = response.Data.Followers;
@@ -746,6 +759,7 @@ namespace YourEasyWebsite.Services
                     userYoutube.VideosAmount = response.Data.VideosAmount;
                     userYoutube.Description = response.Data.Description;
                     userYoutube.LastUpdated = DateTime.Today;
+                    userYoutube.YouTubeVideos = response.Data.YouTubeVideos;
                 }
                 else
                 {
@@ -794,9 +808,9 @@ namespace YourEasyWebsite.Services
             };
         }
 
-        private GenericServiceResponse<int> SetField<T>(Object userApplication, AppFieldEditViewModel model)
+        private GenericServiceResponse<int> SetField<T>(Object userApplication, string fielName, object value)
         {
-            PropertyInfo property = typeof(T).GetProperty(model.FieldName,
+            PropertyInfo property = typeof(T).GetProperty(fielName,
                             BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
             if (property is null)
             {
@@ -806,7 +820,7 @@ namespace YourEasyWebsite.Services
                     Message = "Campo especificado incorrecto"
                 };
             }
-            object valorConvertido = Convert.ChangeType(model.Value, property.PropertyType);
+            object valorConvertido = Convert.ChangeType(value, property.PropertyType);
             property.SetValue(userApplication, valorConvertido);
             return new GenericServiceResponse<int>()
             {
@@ -814,7 +828,7 @@ namespace YourEasyWebsite.Services
             };
         }
 
-        private async Task<GenericServiceResponse<UserExternalApplication>> GetUserApplication(string userId, AppFieldEditViewModel model)
+        private async Task<GenericServiceResponse<UserExternalApplication>> GetUserApplication(string userId, AppFieldEdit model)
         {
             var userComponent = await applicationDBContext.UserExternalApplications
                     .Where(ua => ua.Id == model.UserComponentId && ua.Pages.Any(p => p.UserSite.UserId == userId))
@@ -835,7 +849,7 @@ namespace YourEasyWebsite.Services
             };
         }
 
-        private async Task<GenericServiceResponse<UserPage>> GetUserPage(string userId, AppFieldEditViewModel model)
+        private async Task<GenericServiceResponse<UserPage>> GetUserPage(string userId, AppFieldEdit model)
         {
             var userPage = await applicationDBContext.UserPages.Where(up => up.UserSite.UserId == userId && up.Id == model.UserComponentId).FirstOrDefaultAsync();
             if (userPage is null)

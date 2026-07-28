@@ -18,5 +18,6 @@ namespace YourEasyWebsite
         public DbSet<UserApplicationOrder> UserApplicationOrders { get; set; }
         public DbSet<StylableComponent> StylableComponents { get; set; }
         public DbSet<UserYoutube> UserYoutubes { get; set; }
+        public DbSet<YouTubeVideo> YouTubeVideos { get; set; }
     }
 }

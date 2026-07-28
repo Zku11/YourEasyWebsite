@@ -2,12 +2,15 @@
 using Google.Apis.YouTube.v3;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
+using YourEasyWebsite.Entities;
+using static Google.Apis.YouTube.v3.CommentThreadsResource.ListRequest;
+
 
 namespace YourEasyWebsite.Services
 {
     public interface IYouTubeDataApiService
     {
-        Task<GenericServiceResponse<UserYoutubeViewModel>> GetYouTubeChannelData(string channelId);
+        Task<GenericServiceResponse<UserYoutube>> GetYouTubeChannelData(string channelId, VideosOrderParam videosOrderParam);
         Task<GenericServiceResponse<string>> GetIdByHandle(string handle);
     }
 
@@ -15,7 +18,7 @@ namespace YourEasyWebsite.Services
     {
         private const string ApiKey = "AIzaSyBOkbFNrHlWYKaar3kzc2JYsuu_ZV6GPe8";
 
-        public async Task<GenericServiceResponse<UserYoutubeViewModel>> GetYouTubeChannelData(string channelId)
+        public async Task<GenericServiceResponse<UserYoutube>> GetYouTubeChannelData(string channelId, VideosOrderParam videosOrderParam)
         {
             var youtubeService = new YouTubeService(new BaseClientService.Initializer()
             {
@@ -32,25 +35,28 @@ namespace YourEasyWebsite.Services
                 if (response.Items != null && response.Items.Count > 0)
                 {
                     var channel = response.Items[0];
-                    long? suscriptores = (long)channel.Statistics.SubscriberCount;
+                    long? suscribers = (long)channel.Statistics.SubscriberCount;
 
-                    return new GenericServiceResponse<UserYoutubeViewModel>()
+                    var videosList = await GetChannelVideos(channelId, 5, ConvertOrderParams(videosOrderParam));
+
+                    return new GenericServiceResponse<UserYoutube>()
                     {
                         Status = ServiceStatus.Success,
-                        Data = new UserYoutubeViewModel() {
-                            Followers = suscriptores.Value,
+                        Data = new UserYoutube() {
+                            Followers = suscribers.Value,
                             ChannelName = channel.Snippet.Title,
                             Description = channel.Snippet.Description,
                             Handle = channel.Snippet.CustomUrl,
                             VideosAmount = channel.Statistics.VideoCount,
                             ChannelId = channelId,
-                            PhotoUrl = channel.Snippet.Thumbnails.High?.Url
+                            PhotoUrl = channel.Snippet.Thumbnails.High?.Url,
+                            YouTubeVideos = videosList
                         }
                     };
                 }
                 else
                 {
-                    return new GenericServiceResponse<UserYoutubeViewModel>()
+                    return new GenericServiceResponse<UserYoutube>()
                     {
                         Status = ServiceStatus.Error,
                         Message = "Error al encontrar el canal"
@@ -59,10 +65,10 @@ namespace YourEasyWebsite.Services
             }
             catch (Exception ex)
             {
-                return new GenericServiceResponse<UserYoutubeViewModel>()
+                return new GenericServiceResponse<UserYoutube>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = $"Error al consultar la API de YouTube"
+                    Message = $"Error al consultar la API de YouTube" + ex.Message
                 };
             }
         }
@@ -108,7 +114,7 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        /*public async Task<GenericServiceResponse<int>> GetChannelVideos(string channelId, int maxResultados = 10)
+        private async Task<List<YouTubeVideo>> GetChannelVideos(string channelId, int maxResults, SearchResource.ListRequest.OrderEnum orderVideosBy)
         {
             var youtubeService = new YouTubeService(new BaseClientService.Initializer()
             {
@@ -116,34 +122,52 @@ namespace YourEasyWebsite.Services
                 ApplicationName = "YourEasyWebsite"
             });
 
-            // 2. Crear la solicitud de búsqueda restringida a ese canal
             var searchRequest = youtubeService.Search.List("snippet");
 
-            // Filtros clave:
-            searchRequest.ChannelId = channelId; // <--- ID del canal específico (ej: "UC...")
+            searchRequest.ChannelId = channelId;
             searchRequest.Type = "video";        // Trae solo videos individuales (ignora listas y canales)
-            searchRequest.Order = SearchResource.ListRequest.OrderEnum.ViewCount; // <--- Ordena por más vistos
-            searchRequest.MaxResults = maxResultados;
+            searchRequest.Order = orderVideosBy;
+            searchRequest.MaxResults = maxResults;
 
             var searchResponse = await searchRequest.ExecuteAsync();
 
-            if (!searchResponse.Items.Any()) return new List<VideoPopularDto>();
+            if (!searchResponse.Items.Any()) 
+            {
+                return null;
+            }
 
-            // 3. Extraer los IDs encontrados para consultar las estadísticas reales y estables de visitas
             var videoIds = searchResponse.Items.Select(item => item.Id.VideoId).ToList();
             var videoRequest = youtubeService.Videos.List("statistics,snippet");
             videoRequest.Id = string.Join(",", videoIds);
             var videoResponse = await videoRequest.ExecuteAsync();
 
-            // 4. Mapear y aplicar tu lógica de formateo de números (16k, 1M, etc.)
-            return videoResponse.Items.Select(v => new VideoPopularDto
+            return videoResponse.Items.Select(v => new YouTubeVideo
             {
                 Id = v.Id,
-                Titulo = v.Snippet.Title,
-                Canal = v.Snippet.ChannelTitle,
-                UrlMiniatura = v.Snippet.Thumbnails.High?.Url ?? v.Snippet.Thumbnails.Medium?.Url,
-                VistasFormateadas = (long)(v.Statistics.ViewCount ?? 0)// Tu formateador
+                Title = v.Snippet.Title,
+                Channel = v.Snippet.ChannelTitle,
+                ThumbnailUrl = v.Snippet.Thumbnails.High?.Url ?? v.Snippet.Thumbnails.Medium?.Url
             }).ToList();
-        }*/
+        }
+
+        private SearchResource.ListRequest.OrderEnum ConvertOrderParams (VideosOrderParam videosOrderParam)
+        {
+            switch (videosOrderParam)
+            {
+                case VideosOrderParam.Date:
+                    return SearchResource.ListRequest.OrderEnum.Date;
+                case VideosOrderParam.Rating:
+                    return SearchResource.ListRequest.OrderEnum.Rating;
+                case VideosOrderParam.Views:
+                    return SearchResource.ListRequest.OrderEnum.ViewCount;
+                case VideosOrderParam.Relevance:
+                    return SearchResource.ListRequest.OrderEnum.Relevance;
+                case VideosOrderParam.Title:
+                    return SearchResource.ListRequest.OrderEnum.Title;
+                default:
+                    return SearchResource.ListRequest.OrderEnum.SearchSortUnspecified;
+            }
+        }
+
     }
 }

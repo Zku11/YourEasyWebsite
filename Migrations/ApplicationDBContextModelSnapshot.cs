@@ -377,6 +377,33 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("UserSites");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.YouTubeVideo", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("UserYoutubeId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserYoutubeId");
+
+                    b.ToTable("YouTubeVideos");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalLink", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
@@ -441,6 +468,9 @@ namespace YourEasyWebsite.Migrations
 
                     b.Property<ulong?>("VideosAmount")
                         .HasColumnType("bigint unsigned");
+
+                    b.Property<int>("VideosOrderParam")
+                        .HasColumnType("int");
 
                     b.ToTable("UserExternalApplications", t =>
                         {
@@ -569,9 +599,25 @@ namespace YourEasyWebsite.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.YouTubeVideo", b =>
+                {
+                    b.HasOne("YourEasyWebsite.Entities.UserYoutube", "UserYoutube")
+                        .WithMany("YouTubeVideos")
+                        .HasForeignKey("UserYoutubeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserYoutube");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>
                 {
                     b.Navigation("Pages");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserYoutube", b =>
+                {
+                    b.Navigation("YouTubeVideos");
                 });
 #pragma warning restore 612, 618
         }

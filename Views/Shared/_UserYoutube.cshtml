@@ -77,53 +77,103 @@
 	}
 	else
 	{
-		<div class="row fs-4 ">
-		<div class="col-2">
-			<img src="@Model.PhotoUrl" class="rounded-circle w-100" />
-		</div>
-		<div class="col-10">
-			<div class="row">
-				<div class="col-auto">
-					<i class="bi bi-youtube fs-2" style="color:red"></i>
+		<div class="row fs-4">
+			<div class="col-2">
+				<img src="@Model.PhotoUrl" class="rounded-circle w-100" />
+			</div>
+			<div class="col-6">
+				<div class="row">
+					<div class="col-auto">
+						<i class="bi bi-youtube fs-2" style="color:red"></i>
+					</div>
+					<div class="col-auto">
+						<span class="fs-2 fw-bold">@Model.ChannelName</span>
+					</div>
 				</div>
-				<div class="col-auto">
-					<span class="fs-2 fw-bold">@Model.ChannelName</span>
+				<div class="row mb-3">
+					@{
+						if (Model.isEditable)
+						{
+							<div class="col-auto">
+								<form asp-action="RegisterYoutubeChannel">
+									<input type="hidden" name="Id" value="@Model.Id" />
+									<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+									<input type="text" name="Handle" value="@Model.Handle"/>
+									<button class="ms-1 d-none" type="submit">OK</button>
+								</form>
+							</div>
+						}
+						else
+						{
+							<div class="col-auto">
+								<span class="fs-5 fw-bold">@Model.Handle</span>
+							</div>
+						}
+					}
+					<div class="col-auto">
+						<span class="fs-5">@Model.FormatFollowers() suscriptores</span>
+					</div>
+					<div class="col-auto">
+						<span class="fs-5">@Model.VideosAmount vídeos</span>
+					</div>
+				</div>
+				<div class="row mb-2">
+					<span class="fs-6">@Model.Description</span>
+				</div>
+				<div class="row mb-2">
+					<a class="fs-6" href="@Model.ChannelUrl">Ver en YouTube</a>
 				</div>
 			</div>
-			<div class="row mb-3">
-				@{
-					if (Model.isEditable)
-					{
-						<div class="col-auto">
-							<form asp-action="RegisterYoutubeChannel">
-								<input type="hidden" name="Id" value="@Model.Id" />
-								<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
-								<input type="text" name="Handle" value="@Model.Handle"/>
-								<button class="ms-1 d-none" type="submit">OK</button>
+			<div class="col-4">
+				@if (Model.isEditable)
+				{
+					<div class="row">
+						<div class="justify-content-between mb-1">
+							<form asp-action="EditUserApplicationFieldYouTube" class="select-form ">
+								<input type="hidden" name="UserComponentId" value="@Model.Id" />
+								<input type="hidden" name="UserComponentType" value="@UserComponentType.userYoutube" />
+								<input type="hidden" name="FieldName" value="VideosOrderParam" />
+								<select name="Value" asp-for="@Model.VideosOrderParam"
+										asp-items="Html.GetEnumSelectList<VideosOrderParam>()"
+										class="form-select rounded w-50">
+									<option value="">-- Seleccione una opción --</option>
+								</select>
+								<button class="fs-5 btn btn-secondary col-4 d-none" type="submit">
+									Cambiar
+								</button>
 							</form>
 						</div>
-					}
-					else
-					{
-						<div class="col-auto">
-							<span class="fs-5 fw-bold">@Model.Handle</span>
-						</div>
-					}
+					</div>
 				}
-				<div class="col-auto">
-					<span class="fs-5">@Model.FormatFollowers() suscriptores</span>
-				</div>
-				<div class="col-auto">
-					<span class="fs-5">@Model.VideosAmount vídeos</span>
-				</div>
-			</div>
-			<div class="row mb-2">
-				<span class="fs-6">@Model.Description</span>
-			</div>
-			<div class="row mb-2">
-				<a class="fs-6" href="@Model.ChannelUrl">Ver en YouTube</a>
+				
+				<div class="row">
+					<div id="carouselExample" class="carousel slide">
+						<div class="carousel-inner rounded">
+							@{
+								string itemClass = "carousel-item active";
+							}
+							@foreach (var video in Model.VideosList)
+							{
+								<div class="@itemClass fs-6">
+									<div style="text-shadow: 0px 0px 15px rgba(0, 0, 0, 1);">
+										<span class="position-absolute text-light p-2">@video.ResumeTitle()</span>
+									</div>
+									<img class="img-fluid" src="@video.ThumbnailUrl" />
+								</div>
+								itemClass = "carousel-item";
+							}
+						</div>
+						<button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+							<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+							<span class="visually-hidden">Previous</span>
+						</button>
+						<button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+							<span class="carousel-control-next-icon" aria-hidden="true"></span>
+							<span class="visually-hidden">Next</span>
+						</button>
+					</div>
+				</div>			
 			</div>
 		</div>
-	</div>
 	}
 </div>

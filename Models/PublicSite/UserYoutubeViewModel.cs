@@ -20,19 +20,9 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public string ChannelUrl => $"https://youtube.com/{Handle}";
 
-        public string FormatFollowers()
-        {
-            if (Followers >= 1000000000)
-                return (Followers / 1000000000) + "B";
+        public List<YouTubeVideoViewModel>? VideosList { get; set; } = new List<YouTubeVideoViewModel>();
 
-            if (Followers >= 1000000)
-                return (Followers / 1000000) + "M";
-
-            if (Followers >= 1000)
-                return (Followers / 1000) + "k";
-
-            return Followers.ToString();
-        }
+        public VideosOrderParam VideosOrderParam { get; set; }
 
         public UserYoutubeViewModel() { }
 
@@ -46,6 +36,25 @@ namespace YourEasyWebsite.Models.PublicSite
             Handle = userYoutube.Handle;
             Description = userYoutube.Description;
             VideosAmount = userYoutube.VideosAmount;
+            foreach (YouTubeVideo userYoutubeVideo in  userYoutube.YouTubeVideos)
+            {
+                VideosList.Add(new YouTubeVideoViewModel(userYoutubeVideo));
+            }
+            VideosOrderParam = userYoutube.VideosOrderParam;
+        }
+
+        public string FormatFollowers()
+        {
+            if (Followers >= 1000000000)
+                return (Followers / 1000000000) + "B";
+
+            if (Followers >= 1000000)
+                return (Followers / 1000000) + "M";
+
+            if (Followers >= 1000)
+                return (Followers / 1000) + "k";
+
+            return Followers.ToString();
         }
     }
 }

@@ -91,6 +91,7 @@ namespace YourEasyWebsite.Controllers
                         else
                         {
                             userYoutube = (UserYoutube)userApp;
+                            userYoutube.YouTubeVideos = await publicSiteService.GetYoutubeVideos(userApp.Id);
                         }
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
                         if(styles.Count == 0)
@@ -101,7 +102,8 @@ namespace YourEasyWebsite.Controllers
                                 styles = stylesResponse.Data;
                             }
                         }
-                        userAppsViewModel.Add(new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles));
+                        var usey = new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles);
+                        userAppsViewModel.Add(usey);
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)
@@ -284,6 +286,26 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
+        public async Task<IActionResult> EditUserApplicationFieldYouTube(YoutubeVideoEditField model)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, new AppFieldEdit(model));
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
         public async Task<IActionResult> EditUserApplicationField(AppFieldEditViewModel model)
         {
             string? userId = currentUserService.GetUserId();
@@ -292,7 +314,7 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, model);
+            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, new AppFieldEdit(model));
 
             if (result.Status == ServiceStatus.Success)
             {
