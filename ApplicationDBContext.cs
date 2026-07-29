@@ -19,5 +19,6 @@ namespace YourEasyWebsite
         public DbSet<StylableComponent> StylableComponents { get; set; }
         public DbSet<UserYoutube> UserYoutubes { get; set; }
         public DbSet<YouTubeVideo> YouTubeVideos { get; set; }
+        public DbSet<UserPageHeader> UserPageHeaders { get; set; }
     }
 }

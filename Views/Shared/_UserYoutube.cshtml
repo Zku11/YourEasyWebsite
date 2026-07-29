@@ -118,7 +118,7 @@
 					</div>
 				</div>
 				<div class="row mb-2">
-					<span class="fs-6">@Model.Description</span>
+					<span class="fs-6">@Model.ResumeDescription()</span>
 				</div>
 				<div class="row mb-2">
 					<a class="fs-6" href="@Model.ChannelUrl">Ver en YouTube</a>
@@ -133,6 +133,7 @@
 								<input type="hidden" name="UserComponentId" value="@Model.Id" />
 								<input type="hidden" name="UserComponentType" value="@UserComponentType.userYoutube" />
 								<input type="hidden" name="FieldName" value="VideosOrderParam" />
+								<label class="fs-6" for="Value">Ordenar por:</label>
 								<select name="Value" asp-for="@Model.VideosOrderParam"
 										asp-items="Html.GetEnumSelectList<VideosOrderParam>()"
 										class="form-select rounded w-50">
@@ -146,15 +147,15 @@
 					</div>
 				}
 				
-				<div class="row">
-					<div id="carouselExample" class="carousel slide">
-						<div class="carousel-inner rounded">
+				<div class="row p-2">
+					<div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+						<div class="carousel-inner @boxStyle?.BoxCornersToString()">
 							@{
 								string itemClass = "carousel-item active";
 							}
 							@foreach (var video in Model.VideosList)
 							{
-								<div class="@itemClass fs-6">
+								<div class="@itemClass fs-6" data-bs-interval="2000">
 									<div style="text-shadow: 0px 0px 15px rgba(0, 0, 0, 1);">
 										<span class="position-absolute text-light p-2">@video.ResumeTitle()</span>
 									</div>
@@ -163,14 +164,6 @@
 								itemClass = "carousel-item";
 							}
 						</div>
-						<button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
-							<span class="carousel-control-prev-icon" aria-hidden="true"></span>
-							<span class="visually-hidden">Previous</span>
-						</button>
-						<button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
-							<span class="carousel-control-next-icon" aria-hidden="true"></span>
-							<span class="visually-hidden">Next</span>
-						</button>
 					</div>
 				</div>			
 			</div>

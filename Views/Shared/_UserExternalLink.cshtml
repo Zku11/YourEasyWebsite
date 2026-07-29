@@ -28,7 +28,7 @@
 	}
 }
 
-<div class="row p-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @componentShape; @shadow;">
+<div class="row px-5 py-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @componentShape; @shadow;">
 
 	@if (Model.isEditable)
 	{
@@ -73,9 +73,7 @@
 	}
 	else
 	{
-		<div class="col-1 fs-2 mb-2">
-			<i class="bi bi-link-45deg"></i>
-		</div>
+		
 	}
 	<!--Name field-->
 	<div class="row">
@@ -93,6 +91,9 @@
 				};
 			}
 			<div class="row">
+				<div class="col-1 fs-4">
+					<i class="bi bi-link-45deg"></i>
+				</div>
 				<div class="col">
 					<partial name="_AppFieldForm" model="@partialModel"></partial>
 				</div>

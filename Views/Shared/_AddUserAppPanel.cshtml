@@ -59,6 +59,20 @@
 						</ul>
 					}
 					break;
+				case UserComponentType.pageHeader:
+					var pageHeaders = Model.AllUserApplications.Where(ua => ua is UserPageHeaderViewModel);
+					if (pageHeaders is not null)
+					{
+						<ul class="list-unstyled">
+							@foreach (var pageHeader in pageHeaders)
+							{
+								<li>
+									<partial name="_PlaceApplicationForm" model="@pageHeader" />
+								</li>
+							}
+						</ul>
+					}
+					break;
 			}
 
 		}

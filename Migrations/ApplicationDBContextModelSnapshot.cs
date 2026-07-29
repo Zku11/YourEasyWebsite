@@ -424,6 +424,28 @@ namespace YourEasyWebsite.Migrations
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserPageHeader", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("BackgroundImageUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserPageHeader_Description");
+                        });
+
+                    b.HasDiscriminator().HasValue("UserPageHeader");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSeparator", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");

@@ -95,6 +95,10 @@
 					{
 						<partial name="_UserYoutube" model="@userApplication"/>
 					}
+					else if (userApplication is UserPageHeaderViewModel)
+					{
+						<partial name="_UserPageHeader" model="@userApplication" />
+					}
 				</article>
 			}
 		}
@@ -139,17 +143,28 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modelb"></partial>
-						@{
-							var modelc = new AddUserAppPanelViewModel()
-							{
-								PanelName = "Canales de Youtube",
-								PageId = Model.UserPage.Id,
-								PageIndex = Model.UserPage.Order,
-								AllUserApplications = Model.AllUserApplications,
-								applicationType = UserComponentType.userYoutube
-							};
-						}
+					@{
+						var modelc = new AddUserAppPanelViewModel()
+						{
+							PanelName = "Canales de Youtube",
+							PageId = Model.UserPage.Id,
+							PageIndex = Model.UserPage.Order,
+							AllUserApplications = Model.AllUserApplications,
+							applicationType = UserComponentType.userYoutube
+						};
+					}
 					<partial name="_AddUserAppPanel" model="@modelc"></partial>
+					@{
+						var modeld = new AddUserAppPanelViewModel()
+						{
+							PanelName = "Encabezados",
+							PageId = Model.UserPage.Id,
+							PageIndex = Model.UserPage.Order,
+							AllUserApplications = Model.AllUserApplications,
+							applicationType = UserComponentType.pageHeader
+						};
+					}
+					<partial name="_AddUserAppPanel" model="@modeld"></partial>
 				</div>
 			</div>
 		</section>

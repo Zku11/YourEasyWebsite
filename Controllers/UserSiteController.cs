@@ -80,6 +80,20 @@ namespace YourEasyWebsite.Controllers
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
                         userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex, styles));
                     }
+                    else if (userApp is UserPageHeader)
+                    {
+                        var userPageHeader = (UserPageHeader)userApp;
+                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
+                        if (styles.Count == 0)
+                        {
+                            var stylesResponse = await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
+                            if (stylesResponse.Status == ServiceStatus.Success)
+                            {
+                                styles = stylesResponse.Data;
+                            }
+                        }
+                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, styles));
+                    }
                     else if (userApp is UserYoutube)
                     {
                         UserYoutube userYoutube;
@@ -91,8 +105,8 @@ namespace YourEasyWebsite.Controllers
                         else
                         {
                             userYoutube = (UserYoutube)userApp;
-                            userYoutube.YouTubeVideos = await publicSiteService.GetYoutubeVideos(userApp.Id);
                         }
+                        userYoutube.YouTubeVideos = await publicSiteService.GetYoutubeVideos(userApp.Id);
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
                         if(styles.Count == 0)
                         {
@@ -142,6 +156,11 @@ namespace YourEasyWebsite.Controllers
                     {
                         var userYoutube = (UserYoutube)externalApplication;
                         externalApps.Add(new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, null));
+                    }
+                    else if (externalApplication is UserPageHeader)
+                    {
+                        var userPageHeader = (UserPageHeader)externalApplication;
+                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)

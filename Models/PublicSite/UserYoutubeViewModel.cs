@@ -24,6 +24,8 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public VideosOrderParam VideosOrderParam { get; set; }
 
+        private const int dsecriptionLengthLimit = 150;
+
         public UserYoutubeViewModel() { }
 
         public UserYoutubeViewModel(UserYoutube userYoutube, bool isEditable, int pageIndex, List<StylableComponent> styles) 
@@ -55,6 +57,15 @@ namespace YourEasyWebsite.Models.PublicSite
                 return (Followers / 1000) + "k";
 
             return Followers.ToString();
+        }
+
+        public string ResumeDescription()
+        {
+            if (Description.Length > dsecriptionLengthLimit)
+            {
+                return Description.Substring(0, dsecriptionLengthLimit) + "...";
+            }
+            return Description;
         }
     }
 }

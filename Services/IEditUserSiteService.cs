@@ -200,6 +200,9 @@ namespace YourEasyWebsite.Services
                     case UserComponentType.userYoutube:
                         userExternalApplication = UserYoutube.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
                         break;
+                    case UserComponentType.pageHeader:
+                        userExternalApplication = UserPageHeader.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
+                        break;
                     default:
                         return new GenericServiceResponse<int>()
                         {
@@ -407,7 +410,6 @@ namespace YourEasyWebsite.Services
                         break;
                     case UserComponentType.userYoutube:
                         response = await GetUserApplication(userId, model);
-                        
                         if (response.Status == ServiceStatus.Error)
                         {
                             return WrongFieldResponse();
@@ -415,6 +417,17 @@ namespace YourEasyWebsite.Services
                         else
                         {
                             SetField<UserYoutube>(response.Data, model.FieldName, model.Value);
+                        }
+                        break;
+                    case UserComponentType.pageHeader:
+                        response = await GetUserApplication(userId, model);
+                        if (response.Status == ServiceStatus.Error)
+                        {
+                            return WrongFieldResponse();
+                        }
+                        else
+                        {
+                            SetField<UserPageHeader>(response.Data, model.FieldName, model.Value);
                         }
                         break;
                     case UserComponentType.userPage:
@@ -530,19 +543,17 @@ namespace YourEasyWebsite.Services
                 var otherUserApplicationOrder = await applicationDBContext.UserApplicationOrders.
                     Where(ao => ao.Order == newOrder && ao.UserPageId == pageId).FirstOrDefaultAsync();
 
-                if(otherUserApplicationOrder is null)
+                if(otherUserApplicationOrder is not null)
                 {
-                    return new GenericServiceResponse<int>()
+                    /*return new GenericServiceResponse<int>()
                     {
                         Status = ServiceStatus.Error,
                         Message = "La posición objetivo no existe"
-                    };
-                }
-                else
-                {
+                    };*/
                     otherUserApplicationOrder.Order = userApplicationOrder.Order;
-                    userApplicationOrder.Order = newOrder;
                 }
+  
+                userApplicationOrder.Order = newOrder;
 
                 await applicationDBContext.SaveChangesAsync();
 
@@ -678,17 +689,21 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                await applicationDBContext.YouTubeVideos.Where(yt => yt.UserYoutubeId == userYoutube.Id).ExecuteDeleteAsync();
+
                 var response = await youTubeDataApiService.GetYouTubeChannelData(channelIdResponse.Data, userYoutube.VideosOrderParam);
                 if (response.Status == ServiceStatus.Success)
                 {
                     userYoutube.Followers = response.Data.Followers;
                     userYoutube.ChannelName = response.Data.ChannelName;
+                    userYoutube.Name = response.Data.Handle;
                     userYoutube.ChannelId = response.Data.ChannelId;
                     userYoutube.PhotoUrl = response.Data.PhotoUrl;
                     userYoutube.Handle = response.Data.Handle;
                     userYoutube.VideosAmount = response.Data.VideosAmount;
                     userYoutube.Description = response.Data.Description;
                     userYoutube.LastUpdated = DateTime.Today;
+                    userYoutube.YouTubeVideos = response.Data.YouTubeVideos;
                 }
                 else
                 {
@@ -739,7 +754,7 @@ namespace YourEasyWebsite.Services
 
                 DateTime lastUpdated = (DateTime)userYoutube.LastUpdated;
 
-                if ((lastUpdated - DateTime.Today.Date).Days < 1)
+                if ((lastUpdated - DateTime.Today.Date).Days > 1)
                 {
                     return new GenericServiceResponse<UserYoutube>()
                     {
@@ -748,11 +763,14 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                await applicationDBContext.YouTubeVideos.Where(yt => yt.UserYoutubeId == userYoutube.Id).ExecuteDeleteAsync();
+
                 var response = await youTubeDataApiService.GetYouTubeChannelData(userYoutube.ChannelId, userYoutube.VideosOrderParam);
                 if (response.Status == ServiceStatus.Success)
                 {
                     userYoutube.Followers = response.Data.Followers;
                     userYoutube.ChannelName = response.Data.ChannelName;
+                    userYoutube.Name = response.Data.Handle;
                     userYoutube.ChannelId = response.Data.ChannelId;
                     userYoutube.PhotoUrl = response.Data.PhotoUrl;
                     userYoutube.Handle = response.Data.Handle;
