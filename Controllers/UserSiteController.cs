@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel;
+using System.Reflection.Metadata;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -92,7 +93,12 @@ namespace YourEasyWebsite.Controllers
                                 styles = stylesResponse.Data;
                             }
                         }
-                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, styles));
+                        string base64Image = "";
+                        if (userPageHeader.BackgroundImageData is not null)
+                        {
+                            base64Image = $"data:{userPageHeader.ImageFileContentType};base64,{Convert.ToBase64String(userPageHeader.BackgroundImageData)}";
+                        }
+                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, base64Image, styles));
                     }
                     else if (userApp is UserYoutube)
                     {
@@ -160,7 +166,7 @@ namespace YourEasyWebsite.Controllers
                     else if (externalApplication is UserPageHeader)
                     {
                         var userPageHeader = (UserPageHeader)externalApplication;
-                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, "", null));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -422,6 +428,31 @@ namespace YourEasyWebsite.Controllers
             else
             {
                 return NotFound(result.Message);
+            }
+        }
+
+        public async Task<IActionResult> ChangeUserPageHeaderImage([FromForm] UserPageHeaderViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                //return BadRequest("Datos enviados incorrectos");
+            }
+
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<UserPageHeader> result = await editUserSiteService.ChangeUserPageHeaderImage(userId, model);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
+            }
+            else
+            {
+                return NotFound();
             }
         }
     }

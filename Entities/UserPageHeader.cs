@@ -7,7 +7,10 @@ namespace YourEasyWebsite.Entities
         [StringLength(200)]
         public string Description { get; set; } = string.Empty;
 
-        public string BackgroundImageUrl { get; set; } = string.Empty;
+        [MaxLength(5242880)]
+        public byte[] BackgroundImageData { get; set; }
+
+        public string ImageFileContentType { get; set; }
 
         public static UserPageHeader CreateNewDefault(Guid id, List<UserPage> Pages)
         {

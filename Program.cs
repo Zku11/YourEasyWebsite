@@ -11,9 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 var authenticatedUserPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
 
 builder.Services.AddControllersWithViews(options =>
-{
-    options.Filters.Add(new AuthorizeFilter(authenticatedUserPolicy));
-}
+    {
+        options.Filters.Add(new AuthorizeFilter(authenticatedUserPolicy));
+    }
 );
 
 builder.Services.AddHttpContextAccessor();

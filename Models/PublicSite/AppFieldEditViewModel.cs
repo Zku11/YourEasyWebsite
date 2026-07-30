@@ -23,4 +23,15 @@ namespace YourEasyWebsite.Models.PublicSite
         public bool IsEditable { get; set; }
         public string CssStyle { get; set; } = string.Empty;
     }
+
+    /*public class PageHeaderEditViewModel
+    {
+        public Guid UserComponentId { get; set; }
+        public UserComponentType UserComponentType { get; set; }
+        public string FieldName { get; set; }
+        public byte[] Value { get; set; }
+        public string Classes { get; set; } = string.Empty;
+        public bool IsEditable { get; set; }
+        public string CssStyle { get; set; } = string.Empty;
+    }*/
 }

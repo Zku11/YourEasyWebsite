@@ -428,6 +428,11 @@ namespace YourEasyWebsite.Migrations
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
 
+                    b.Property<byte[]>("BackgroundImageData")
+                        .IsRequired()
+                        .HasMaxLength(5242880)
+                        .HasColumnType("longblob");
+
                     b.Property<string>("BackgroundImageUrl")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -436,6 +441,10 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ImageFileContentType")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.ToTable("UserExternalApplications", t =>
                         {

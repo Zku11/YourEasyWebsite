@@ -19,6 +19,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
         Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
         Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEdit model);
+        Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UserPageHeaderViewModel model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
@@ -804,6 +805,53 @@ namespace YourEasyWebsite.Services
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error al registrar el perfil de youtube"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UserPageHeaderViewModel model)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                UserPageHeader pageHeader = (UserPageHeader) await  applicationDBContext.UserExternalApplications
+                    .Where(ua => ua.Pages.Any(p => p.UserSite.UserId == userId) && ua.Id == model.Id).FirstOrDefaultAsync();
+
+                if (pageHeader is null)
+                {
+                    return new GenericServiceResponse<UserPageHeader>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Error al encontrar el encabezado"
+                    };
+                }
+
+                pageHeader.ImageFileContentType = model.BackgroundImageFile.ContentType;
+
+                using (var memoryStream = new MemoryStream())
+                {
+                    await model.BackgroundImageFile.CopyToAsync(memoryStream);
+                    pageHeader.BackgroundImageData = memoryStream.ToArray();
+                }
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return new GenericServiceResponse<UserPageHeader>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = (UserPageHeader)pageHeader
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<UserPageHeader>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error"
                 };
             }
         }

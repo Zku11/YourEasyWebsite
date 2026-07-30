@@ -8,15 +8,17 @@ namespace YourEasyWebsite.Models.PublicSite
         [StringLength(200)]
         public string Description { get; set; }
 
-        public string BackgroundImageUrl { get; set; } = string.Empty;
+        public IFormFile BackgroundImageFile { get; set; }
+
+        public string Base64Image { get; set; }
 
         public UserPageHeaderViewModel() {}
 
-        public UserPageHeaderViewModel(UserPageHeader userPageHeader, bool isEditable, int pageIndex, List<StylableComponent> styles)
+        public UserPageHeaderViewModel(UserPageHeader userPageHeader, bool isEditable, int pageIndex, string base64Image, List<StylableComponent> styles)
             : base(userPageHeader, isEditable, pageIndex, styles)
         {
             Description = userPageHeader.Description;
-            BackgroundImageUrl = userPageHeader.BackgroundImageUrl;
+            Base64Image = base64Image;
         }
     }
 }

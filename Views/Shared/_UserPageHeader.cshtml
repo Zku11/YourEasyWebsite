@@ -18,7 +18,7 @@
 			break;
 		case ComponentShape.shadow:
 			shadow = "box-shadow: 15px 15px rgba(0, 0, 0, 0.3);";
-			componentShape = "";
+			componentShape = "border";
 			break;
 		default:
 			componentShape = "";
@@ -27,8 +27,8 @@
 	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "";
 }
 
-<div class="w-100 vh-50 p-3 @componentShape @boxStyle?.BoxCornersToString() text-decoration-none justify-content-between"
-	 style="min-height:50px; background-color:@backgroundColor; @boxStyle.Color; @shadow;">
+<div class="row m-5 @componentShape @boxStyle?.BoxCornersToString() text-decoration-none justify-content-between"
+	 style="background-color:@backgroundColor; @boxStyle.Color; @shadow;">
 	<!--Box edit-->
 	@if (Model.isEditable)
 	{
@@ -64,88 +64,107 @@
 			</div>
 		</div>
 
+		<form asp-action="ChangeUserPageHeaderImage" enctype="multipart/form-data" method="post">
+			<input type="hidden" asp-for="@Model.Id" />
+			<input type="hidden" asp-for="@Model.pageIndex" />
+			<label asp-for="@Model.BackgroundImageFile">Cambiar fondo: </label>
+			<input asp-for="@Model.BackgroundImageFile" class="form-control"/>
+			<button type="submit" class="">OK</button>
+		</form>
 	}
-	<div class="">
-		<!--Name field-->
-		<div class="row w-100 align-items-center">
-			<div class="fs-3">
-				@{
-					var partialModel = new AppFieldEditViewModel()
-					{
-						UserComponentId = Model.Id,
-						UserComponentType = UserComponentType.pageHeader,
-						FieldName = "Name",
-						Value = Model.Name,
-						Classes = "fs-1 rounded text-center",
-						IsEditable = Model.isEditable,
-						CssStyle = @titleStyle?.Color
-					};
-				}
-				<partial name="_AppFieldForm" model="@partialModel"></partial>
-			</div>
-			<!--Name edit-->
-			@if (Model.isEditable)
-			{
-				<div class="col-1">
+	
+	<div class="position-relative @boxStyle?.BoxCornersToString()">
+
+		<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
+
+		<div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+			<!--Name field-->
+			<div class="row w-100 align-items-center">
+				<div class="">
 					@{
-						var styleFormModel = new ChangeStyleFormViewModel()
+						var partialModel = new AppFieldEditViewModel()
 						{
-							StylableComponent = titleStyle,
-							PageIndex = Model.pageIndex,
-							SetColor = true
+							UserComponentId = Model.Id,
+							UserComponentType = UserComponentType.pageHeader,
+							FieldName = "Name",
+							Value = Model.Name,
+							Classes = "display-3 rounded text-center",
+							IsEditable = Model.isEditable,
+							CssStyle = @titleStyle?.Color
 						};
 					}
-					<div class="hover-trigger">
-						<div class="row">
-							<i class="bi bi-pencil-square ms-1"></i>
-						</div>
-						<div class="hover-hidden">
-							<partial name="_EditComponentStyle" model="styleFormModel" />
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
+				</div>
+				<!--Name edit-->
+				@if (Model.isEditable)
+				{
+					<div class="col-1">
+						@{
+							var styleFormModel = new ChangeStyleFormViewModel()
+							{
+								StylableComponent = titleStyle,
+								PageIndex = Model.pageIndex,
+								SetColor = true
+							};
+						}
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="hover-hidden">
+								<partial name="_EditComponentStyle" model="styleFormModel" />
+							</div>
 						</div>
 					</div>
-				</div>
-			}
-		</div>
-		<!--Description field-->
-		<div class="row mt-2 w-100">
-			<div class="fs-6">
-				@{
-					partialModel = new AppFieldEditViewModel()
-					{
-						UserComponentId = Model.Id,
-						UserComponentType = UserComponentType.pageHeader,
-						FieldName = "Description",
-						Value = Model.Description,
-						Classes = "fs-6 rounded text-center",
-						IsEditable = Model.isEditable,
-						CssStyle = descriptionStyle.Color
-					};
 				}
-				<partial name="_AppFieldForm" model="@partialModel"></partial>
 			</div>
-			<!--Description edit-->
-			@if (Model.isEditable)
+			<!--Description field-->
+			@if (!string.IsNullOrEmpty(Model.Description) || Model.isEditable)
 			{
-				<div class="col-1">
+				<div class="row mt-2 w-100">
+				<div class="fs-6">
 					@{
-						var styleFormModel = new ChangeStyleFormViewModel()
+						partialModel = new AppFieldEditViewModel()
 						{
-							StylableComponent = descriptionStyle,
-							PageIndex = Model.pageIndex,
-							SetColor = true
+							UserComponentId = Model.Id,
+							UserComponentType = UserComponentType.pageHeader,
+							FieldName = "Description",
+							Value = Model.Description,
+							Classes = "fs-6 rounded text-center",
+							IsEditable = Model.isEditable,
+							CssStyle = descriptionStyle.Color
 						};
 					}
-					<div class="hover-trigger">
-						<div class="row">
-							<i class="bi bi-pencil-square ms-1"></i>
-						</div>
-						<div class="row hover-hidden">
-							<partial name="_EditComponentStyle" model="@styleFormModel" />
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
+				</div>
+				<!--Description edit-->
+				@if (Model.isEditable)
+				{
+					<div class="col-1">
+						@{
+							var styleFormModel = new ChangeStyleFormViewModel()
+							{
+								StylableComponent = descriptionStyle,
+								PageIndex = Model.pageIndex,
+								SetColor = true
+							};
+						}
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="row hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
 						</div>
 					</div>
-				</div>
+				}
+			</div>
 			}
+			
 		</div>
+
+		
 	</div>
 </div>
 
