@@ -20,7 +20,7 @@ namespace YourEasyWebsite.Models.PublicSite
         public string FieldName { get; set; }
         public VideosOrderParam Value { get; set; }
         public string Classes { get; set; } = string.Empty;
-        public bool IsEditable { get; set; }
+        public bool IsEditable { get; set; } = false;
         public string CssStyle { get; set; } = string.Empty;
     }
 

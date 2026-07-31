@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace YourEasyWebsite.Entities
 {
@@ -14,5 +15,7 @@ namespace YourEasyWebsite.Entities
         [Required]
         public Guid UserExternalApplicationId { get; set; }
         public UserExternalApplication ExternalApplication { get; set; }
+        public string UserId { get; set; }
+        public IdentityUser User { get; set; }
     }
 }

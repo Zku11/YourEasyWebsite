@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel;
-using System.Reflection.Metadata;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -47,7 +45,24 @@ namespace YourEasyWebsite.Controllers
 
             List<UserPage> pages = await publicSiteService.GetUserPagesByUserSite(userId, userSite.Id);
 
+            if (pages is null)
+            {
+
+            }
+
+            /*await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userPage);
+            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userSite);
+            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.separator);
+            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.link);
+            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
+            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);*/
+
             UserPage userPage = pages.Where(p => p.Order == UserPageIndex).FirstOrDefault();
+
+            if (userPage is null)
+            {
+                return NotFound("UserPage no encontrada");
+            }
 
             UserPageViewModel pageViewModel = new UserPageViewModel(userPage);
 
@@ -193,6 +208,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> DeleteUserApplication(Guid id)
         {
+            if (id == Guid.Empty)
+            {
+                return BadRequest("Id de aplicación no especificado");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -213,6 +233,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> DeleteUserPage(Guid PageId)
         {
+            if (PageId == Guid.Empty)
+            {
+                return BadRequest("Id de UserPage no especificado");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -251,8 +276,13 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> CreateUserApplication(UserComponentType userApplicationType, Guid pageId, int pageIndex)
+        public async Task<IActionResult> CreateUserApplication(UserComponentType userApplicationType, Guid pageId)
         {
+            if (pageId == Guid.Empty)
+            {
+                return BadRequest("Id de UserPage no especificado");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -273,6 +303,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> PlaceUserApplication(Guid id, Guid currentPageId)
         {
+            if (id == Guid.Empty || currentPageId == Guid.Empty)
+            {
+                return BadRequest("Id de aplicación o página no especificados");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -293,6 +328,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> RemoveUserApplication(Guid id, Guid currentPageId)
         {
+            if (id == Guid.Empty || currentPageId == Guid.Empty)
+            {
+                return BadRequest("Id de aplicación o página no especificados");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -313,6 +353,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> EditUserApplicationFieldYouTube(YoutubeVideoEditField model)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Error en el modelo");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -333,6 +378,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> EditUserApplicationField(AppFieldEditViewModel model)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Error en el modelo");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -353,6 +403,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> ChangeUserPageOrder(Guid PageId, int orderOffset)
         {
+            if (PageId == Guid.Empty)
+            {
+                return BadRequest("Id de página no especificados");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -373,6 +428,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> ChangeUserApplicationOrder(Guid id, Guid currentPageId, int orderOffset, int pageIndex)
         {
+            if (id == Guid.Empty || currentPageId == Guid.Empty)
+            {
+                return BadRequest("Id de aplicación o página no especificados");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
@@ -413,6 +473,11 @@ namespace YourEasyWebsite.Controllers
 
         public async Task<IActionResult> RegisterYoutubeChannel(Guid Id, string Handle, int pageIndex)
         {
+            if (Id == Guid.Empty || string.IsNullOrEmpty(Handle))
+            {
+                return BadRequest("Id de aplicación de youtube o handle no especificados");
+            }
+
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {

@@ -1,4 +1,5 @@
-﻿using Google.Apis.YouTube.v3;
+﻿using Google.Apis.Auth.OAuth2;
+using Google.Apis.YouTube.v3;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -10,7 +11,7 @@ namespace YourEasyWebsite.Services
 {
     public interface IEditUserSiteService
     {
-        Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int newOrder);
+        Task<GenericServiceResponse<int>> ChangeUserApplicationOrder(string userId, Guid userApplicationId, Guid pageId, int orderOffset);
         Task<GenericServiceResponse<int>> ChangeUserPagerOrder(string userId, Guid pageId, int orderOffset);
         Task<GenericServiceResponse<List<StylableComponent>>> CreateDefaultStylesFor(string userId, UserComponentType userComponentType);
         Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
@@ -219,9 +220,11 @@ namespace YourEasyWebsite.Services
 
                 UserApplicationOrder order = new UserApplicationOrder()
                 {
+                    Id = Guid.NewGuid(),
                     Order = maxOrder,
                     UserPageId = userPage.Id,
-                    UserExternalApplicationId = userExternalApplication.Id
+                    UserExternalApplicationId = userExternalApplication.Id,
+                    UserId = userId
                 };
 
                 applicationDBContext.Add(order);
@@ -235,13 +238,13 @@ namespace YourEasyWebsite.Services
                     Data = userPage.Order
                 };
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 return new GenericServiceResponse<int>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = "Error"
+                    Message = "Error: " + ex.Message
                 };
             }
         }
@@ -522,8 +525,8 @@ namespace YourEasyWebsite.Services
             try
             {
                 var userApplicationOrder = await applicationDBContext.UserApplicationOrders.
-                    Where(ao => ao.UserExternalApplicationId == userApplicationId && ao.UserPageId == pageId).FirstOrDefaultAsync();
-
+                    Where(ao => ao.UserExternalApplicationId == userApplicationId && ao.UserPageId == pageId && ao.UserId == userId)
+                    .FirstOrDefaultAsync();
 
                 if (userApplicationOrder is null)
                 {
@@ -534,6 +537,10 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
+                int maxOrder = await applicationDBContext.UserApplicationOrders
+                    .Where(ao => ao.UserPageId == pageId)
+                    .MaxAsync(ao => ao.Order);
+
                 int newOrder = userApplicationOrder.Order;
                 newOrder += orderOffset;
                 if(newOrder < 0)
@@ -541,16 +548,16 @@ namespace YourEasyWebsite.Services
                     newOrder = 0;
                 }
 
+                if (newOrder > maxOrder)
+                {
+                    newOrder = maxOrder;
+                }
+
                 var otherUserApplicationOrder = await applicationDBContext.UserApplicationOrders.
-                    Where(ao => ao.Order == newOrder && ao.UserPageId == pageId).FirstOrDefaultAsync();
+                    Where(ao => ao.Order == newOrder && ao.UserPageId == pageId && ao.UserId == userId).FirstOrDefaultAsync();
 
                 if(otherUserApplicationOrder is not null)
                 {
-                    /*return new GenericServiceResponse<int>()
-                    {
-                        Status = ServiceStatus.Error,
-                        Message = "La posición objetivo no existe"
-                    };*/
                     otherUserApplicationOrder.Order = userApplicationOrder.Order;
                 }
   

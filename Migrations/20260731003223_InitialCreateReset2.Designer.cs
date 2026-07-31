@@ -12,8 +12,8 @@ using YourEasyWebsite;
 namespace YourEasyWebsite.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20260709231130_AppOrderNavigationProperties")]
-    partial class AppOrderNavigationProperties
+    [Migration("20260731003223_InitialCreateReset2")]
+    partial class InitialCreateReset2
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -236,6 +236,48 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("UserExternalApplicationUserPage");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.StylableComponent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("BackGroundImage")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("BoxCorners")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("ComponentShape")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FontName")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Margin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StylableComponentType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserComponentType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("StylableComponents");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -251,11 +293,16 @@ namespace YourEasyWebsite.Migrations
                     b.Property<Guid>("UserPageId")
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid>("UserSiteId")
+                        .HasColumnType("char(36)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UserExternalApplicationId");
 
                     b.HasIndex("UserPageId");
+
+                    b.HasIndex("UserSiteId");
 
                     b.ToTable("UserApplicationOrders");
                 });
@@ -338,6 +385,33 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("UserSites");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.YouTubeVideo", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<Guid>("UserYoutubeId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserYoutubeId");
+
+                    b.ToTable("YouTubeVideos");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalLink", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
@@ -358,6 +432,37 @@ namespace YourEasyWebsite.Migrations
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserPageHeader", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<byte[]>("BackgroundImageData")
+                        .IsRequired()
+                        .HasMaxLength(5242880)
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("BackgroundImageUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ImageFileContentType")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserPageHeader_Description");
+                        });
+
+                    b.HasDiscriminator().HasValue("UserPageHeader");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSeparator", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
@@ -373,6 +478,46 @@ namespace YourEasyWebsite.Migrations
                         });
 
                     b.HasDiscriminator().HasValue("UserSeparator");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserYoutube", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("ChannelId")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ChannelName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("longtext");
+
+                    b.Property<long?>("Followers")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Handle")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("LastUpdated")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasColumnType("longtext");
+
+                    b.Property<ulong?>("VideosAmount")
+                        .HasColumnType("bigint unsigned");
+
+                    b.Property<int>("VideosOrderParam")
+                        .HasColumnType("int");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserYoutube_Description");
+                        });
+
+                    b.HasDiscriminator().HasValue("UserYoutube");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -441,6 +586,17 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.StylableComponent", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserApplicationOrder", b =>
                 {
                     b.HasOne("YourEasyWebsite.Entities.UserExternalApplication", "ExternalApplication")
@@ -455,9 +611,17 @@ namespace YourEasyWebsite.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("YourEasyWebsite.Entities.UserSite", "Site")
+                        .WithMany()
+                        .HasForeignKey("UserSiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("ExternalApplication");
 
                     b.Navigation("Page");
+
+                    b.Navigation("Site");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>
@@ -482,9 +646,25 @@ namespace YourEasyWebsite.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.YouTubeVideo", b =>
+                {
+                    b.HasOne("YourEasyWebsite.Entities.UserYoutube", "UserYoutube")
+                        .WithMany("YouTubeVideos")
+                        .HasForeignKey("UserYoutubeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserYoutube");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>
                 {
                     b.Navigation("Pages");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserYoutube", b =>
+                {
+                    b.Navigation("YouTubeVideos");
                 });
 #pragma warning restore 612, 618
         }

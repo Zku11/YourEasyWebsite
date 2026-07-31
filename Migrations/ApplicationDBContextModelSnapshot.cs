@@ -287,12 +287,18 @@ namespace YourEasyWebsite.Migrations
                     b.Property<Guid>("UserExternalApplicationId")
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
                     b.Property<Guid>("UserPageId")
                         .HasColumnType("char(36)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("UserExternalApplicationId");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("UserPageId");
 
@@ -432,10 +438,6 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired()
                         .HasMaxLength(5242880)
                         .HasColumnType("longblob");
-
-                    b.Property<string>("BackgroundImageUrl")
-                        .IsRequired()
-                        .HasColumnType("longtext");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -597,6 +599,12 @@ namespace YourEasyWebsite.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("YourEasyWebsite.Entities.UserPage", "Page")
                         .WithMany()
                         .HasForeignKey("UserPageId")
@@ -606,6 +614,8 @@ namespace YourEasyWebsite.Migrations
                     b.Navigation("ExternalApplication");
 
                     b.Navigation("Page");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>
