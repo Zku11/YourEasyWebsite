@@ -75,7 +75,16 @@
 	
 	<div class="position-relative @boxStyle?.BoxCornersToString()">
 
-		<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
+		@{
+			if (string.IsNullOrEmpty(Model.Base64Image))
+			{
+				<div class="vh-100 w-100 @boxStyle?.BoxCornersToString() bg-danger "></div>
+			}
+			else
+			{
+				<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
+			}
+		}
 
 		<div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center">
 			<!--Name field-->

@@ -24,7 +24,8 @@ namespace YourEasyWebsite.Entities
                 Name = "Nuevo enlace",
                 Link = "www.example.com",
                 Description = "Agregar descripción",
-                ImageLink = null
+                ImageLink = null,
+                UserSiteId = Pages[0].UserSiteId
             };
         }
     }

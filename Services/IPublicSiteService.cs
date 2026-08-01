@@ -49,7 +49,7 @@ namespace YourEasyWebsite.Services
 
         public async Task<List<UserExternalApplication>> GetAllUserApplications(string userId)
         {
-            return await applicationDBContext.UserExternalApplications.Where(s => s.Pages.Any(p => p.UserSite.UserId == userId)).ToListAsync();
+            return await applicationDBContext.UserExternalApplications.Where(s => s.UserSite.UserId == userId).ToListAsync();
         }
 
         public async Task<List<StylableComponent>> GetAllStyles(string userId)

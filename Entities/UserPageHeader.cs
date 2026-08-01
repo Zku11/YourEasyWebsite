@@ -19,7 +19,8 @@ namespace YourEasyWebsite.Entities
                 Id = id,
                 Pages = Pages,
                 Name = "Nuevo Encabezado",
-                Description = "Descripción"
+                Description = "Descripción",
+                UserSiteId = Pages[0].UserSiteId
             };
         }
     }

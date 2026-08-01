@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace YourEasyWebsite.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreateReset2 : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -66,51 +66,6 @@ namespace YourEasyWebsite.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "UserExternalApplications",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    Name = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Discriminator = table.Column<string>(type: "varchar(34)", maxLength: 34, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Link = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ImageLink = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    UserPageHeader_Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    BackgroundImageData = table.Column<byte[]>(type: "longblob", maxLength: 5242880, nullable: true),
-                    BackgroundImageUrl = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ImageFileContentType = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    UserSeparator_Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ChannelId = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ChannelName = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Handle = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    UserYoutube_Description = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    Followers = table.Column<long>(type: "bigint", nullable: true),
-                    VideosAmount = table.Column<ulong>(type: "bigint unsigned", nullable: true),
-                    PhotoUrl = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    LastUpdated = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    VideosOrderParam = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserExternalApplications", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -294,26 +249,50 @@ namespace YourEasyWebsite.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "YouTubeVideos",
+                name: "UserExternalApplications",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "varchar(255)", nullable: false)
+                    Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
+                    Name = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Title = table.Column<string>(type: "longtext", nullable: false)
+                    UserSiteId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
+                    Discriminator = table.Column<string>(type: "varchar(34)", maxLength: 34, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Channel = table.Column<string>(type: "longtext", nullable: false)
+                    Link = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    ThumbnailUrl = table.Column<string>(type: "longtext", nullable: false)
+                    Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    UserYoutubeId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
+                    ImageLink = table.Column<string>(type: "varchar(2048)", maxLength: 2048, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    UserPageHeader_Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    BackgroundImageData = table.Column<byte[]>(type: "longblob", maxLength: 5242880, nullable: true),
+                    ImageFileContentType = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    UserSeparator_Description = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ChannelId = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ChannelName = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Handle = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    UserYoutube_Description = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Followers = table.Column<long>(type: "bigint", nullable: true),
+                    VideosAmount = table.Column<ulong>(type: "bigint unsigned", nullable: true),
+                    PhotoUrl = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    LastUpdated = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    VideosOrderParam = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_YouTubeVideos", x => x.Id);
+                    table.PrimaryKey("PK_UserExternalApplications", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_YouTubeVideos_UserExternalApplications_UserYoutubeId",
-                        column: x => x.UserYoutubeId,
-                        principalTable: "UserExternalApplications",
+                        name: "FK_UserExternalApplications_UserSites_UserSiteId",
+                        column: x => x.UserSiteId,
+                        principalTable: "UserSites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
@@ -346,6 +325,32 @@ namespace YourEasyWebsite.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
+                name: "YouTubeVideos",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Title = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Channel = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    ThumbnailUrl = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    UserYoutubeId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_YouTubeVideos", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_YouTubeVideos_UserExternalApplications_UserYoutubeId",
+                        column: x => x.UserYoutubeId,
+                        principalTable: "UserExternalApplications",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                })
+                .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateTable(
                 name: "UserApplicationOrders",
                 columns: table => new
                 {
@@ -353,11 +358,18 @@ namespace YourEasyWebsite.Migrations
                     Order = table.Column<int>(type: "int", nullable: false),
                     UserPageId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
                     UserExternalApplicationId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    UserSiteId = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci")
+                    UserId = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UserApplicationOrders", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_UserApplicationOrders_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_UserApplicationOrders_UserExternalApplications_UserExternalA~",
                         column: x => x.UserExternalApplicationId,
@@ -368,12 +380,6 @@ namespace YourEasyWebsite.Migrations
                         name: "FK_UserApplicationOrders_UserPages_UserPageId",
                         column: x => x.UserPageId,
                         principalTable: "UserPages",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_UserApplicationOrders_UserSites_UserSiteId",
-                        column: x => x.UserSiteId,
-                        principalTable: "UserSites",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
@@ -452,13 +458,18 @@ namespace YourEasyWebsite.Migrations
                 column: "UserExternalApplicationId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_UserApplicationOrders_UserId",
+                table: "UserApplicationOrders",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UserApplicationOrders_UserPageId",
                 table: "UserApplicationOrders",
                 column: "UserPageId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserApplicationOrders_UserSiteId",
-                table: "UserApplicationOrders",
+                name: "IX_UserExternalApplications_UserSiteId",
+                table: "UserExternalApplications",
                 column: "UserSiteId");
 
             migrationBuilder.CreateIndex(

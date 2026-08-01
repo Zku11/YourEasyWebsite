@@ -11,5 +11,9 @@ namespace YourEasyWebsite.Entities
         [Required]
         [StringLength(100)]
         public string Name { get; set; }
+
+        public Guid UserSiteId { get; set; }
+
+        public UserSite UserSite { get; set; }
     }
 }

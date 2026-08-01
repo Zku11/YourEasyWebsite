@@ -25,6 +25,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<UserYoutube>> UpdateYoutubeChannel(string userId, Guid id);
+        Task<GenericServiceResponse<UserSite>> CreateUserSite(string userId);
     }
 
     public class EditUserSiteService : IEditUserSiteService
@@ -38,16 +39,51 @@ namespace YourEasyWebsite.Services
             this.youTubeDataApiService = youTubeDataApiService;
         }
 
-        public async Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId)
+        public async Task<GenericServiceResponse<UserSite>> CreateUserSite(string userId)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                UserSite userSite = new UserSite()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Mi Sitio",
+                    UserId = userId
+                };
+
+                applicationDBContext.Add(userSite);
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<UserSite>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = userSite
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<UserSite>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error al crear el sitio"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid id)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
 
             try
             {
                 var applicationToDelete = await applicationDBContext.UserExternalApplications
-                    .FirstOrDefaultAsync(x => x.Id == userLinkId && x.Pages.Any(p => p.UserSite.UserId == userId));
+                    .Where(x => x.Id == id && x.UserSite.UserId == userId).ExecuteDeleteAsync();
 
-                if (applicationToDelete == null)
+                if (applicationToDelete == 0)
                 {
                     return new GenericServiceResponse<int>()
                     {
@@ -56,9 +92,6 @@ namespace YourEasyWebsite.Services
                     };
                 }
 
-                await applicationDBContext.UserApplicationOrders.Where(x => x.UserExternalApplicationId == applicationToDelete.Id).ExecuteDeleteAsync();
-
-                applicationDBContext.UserExternalApplications.Remove(applicationToDelete);
                 await applicationDBContext.SaveChangesAsync();
                 
                 await transaction.CommitAsync();
@@ -256,7 +289,7 @@ namespace YourEasyWebsite.Services
             try
             {
                 var userApplication = await applicationDBContext.UserExternalApplications
-                    .Where(ua => ua.Id == userApplicationId && ua.Pages.Any(p => p.UserSite.UserId == userId))
+                    .Where(ua => ua.Id == userApplicationId && ua.UserSite.UserId == userId)
                     .Include(ua => ua.Pages)
                     .FirstOrDefaultAsync();
 
@@ -299,9 +332,11 @@ namespace YourEasyWebsite.Services
 
                 UserApplicationOrder order = new UserApplicationOrder()
                 {
+                    Id = Guid.NewGuid(),
                     Order = maxOrder,
                     UserPageId = userPage.Id,
-                    UserExternalApplicationId = userApplication.Id
+                    UserExternalApplicationId = userApplication.Id,
+                    UserId = userId
                 };
 
                 applicationDBContext.Add(order);
@@ -593,13 +628,30 @@ namespace YourEasyWebsite.Services
 
                 foreach (var componentType in Enum.GetValues<StylableComponentType>())
                 {
+                    string color = "";
+                    if (componentType == StylableComponentType.formInput)
+                    {
+
+                    }
+                    switch (componentType)
+                    {
+                        case StylableComponentType.formInput:
+                        case StylableComponentType.titleText:
+                        case StylableComponentType.descriptionText:
+                            color = "#000";
+                            break;
+                        case StylableComponentType.containerBox:
+                            color = "#ddd";
+                            break;
+                    }
                     applicationDBContext.Add(new StylableComponent()
                     {
                         Id = Guid.NewGuid(),
                         UserId = userId,
                         UserComponentType = userComponentType,
                         StylableComponentType = componentType,
-                        ComponentShape = ComponentShape.lines
+                        ComponentShape = ComponentShape.lines,
+                        Color = color
                     });
                 }
 
@@ -731,13 +783,13 @@ namespace YourEasyWebsite.Services
                     Data = 0
                 };
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 return new GenericServiceResponse<int>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = "Error al registrar el perfil de youtube"
+                    Message = "Error al registrar el perfil de youtube: " + ex.Message
                 };
             }
         }
@@ -862,6 +914,8 @@ namespace YourEasyWebsite.Services
                 };
             }
         }
+
+
 
         private GenericServiceResponse<int> WrongFieldResponse()
         {

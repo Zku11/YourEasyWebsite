@@ -21,7 +21,7 @@
             CssStyle = appFieldEditView.CssStyle;
         }
 
-        public AppFieldEdit(YoutubeVideoEditField youtubeVideoEditField)
+        public AppFieldEdit(YoutubeVideoFieldEditViewModel youtubeVideoEditField)
         {
             UserComponentId = youtubeVideoEditField.UserComponentId;
             UserComponentType = youtubeVideoEditField.UserComponentType;

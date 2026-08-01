@@ -15,7 +15,8 @@ namespace YourEasyWebsite.Entities
                 Id = id,
                 Pages = Pages,
                 Name = "Nuevo separador",
-                Description = "Agregar descripción"
+                Description = "Agregar descripción",
+                UserSiteId = Pages[0].UserSiteId
             };
         }
     }

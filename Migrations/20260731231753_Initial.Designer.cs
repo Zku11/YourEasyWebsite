@@ -12,8 +12,8 @@ using YourEasyWebsite;
 namespace YourEasyWebsite.Migrations
 {
     [DbContext(typeof(ApplicationDBContext))]
-    [Migration("20260731003647_ImagUrlDelete")]
-    partial class ImagUrlDelete
+    [Migration("20260731231753_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -324,7 +324,12 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<Guid>("UserSiteId")
+                        .HasColumnType("char(36)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserSiteId");
 
                     b.ToTable("UserExternalApplications");
 
@@ -619,6 +624,17 @@ namespace YourEasyWebsite.Migrations
                     b.Navigation("Page");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalApplication", b =>
+                {
+                    b.HasOne("YourEasyWebsite.Entities.UserSite", "UserSite")
+                        .WithMany()
+                        .HasForeignKey("UserSiteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserSite");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>

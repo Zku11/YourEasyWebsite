@@ -87,7 +87,8 @@
 					Value = Model.Name,
 					Classes = "fs-4 col-9 rounded",
 					IsEditable = Model.isEditable,
-					CssStyle = titleStyle?.Color
+					CssStyle = titleStyle?.Color,
+					pageIndex = Model.pageIndex
 				};
 			}
 			<div class="row">
@@ -180,7 +181,8 @@
 				Value = Model.Description,
 				Classes = "fs-6 rounded",
 				IsEditable = Model.isEditable,
-				CssStyle = descriptionStyle.Color
+				CssStyle = descriptionStyle.Color,
+				pageIndex = Model.pageIndex
 			};
 		}
 		<div class="row">

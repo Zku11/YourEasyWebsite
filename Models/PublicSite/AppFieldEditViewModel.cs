@@ -11,9 +11,10 @@ namespace YourEasyWebsite.Models.PublicSite
         public string Classes { get; set; } = string.Empty;
         public bool IsEditable { get; set; }
         public string CssStyle { get; set; } = string.Empty;
+        public int pageIndex { get; set; }
     }
 
-    public class YoutubeVideoEditField
+    public class YoutubeVideoFieldEditViewModel
     {
         public Guid UserComponentId { get; set; }
         public UserComponentType UserComponentType { get; set; }
@@ -22,16 +23,6 @@ namespace YourEasyWebsite.Models.PublicSite
         public string Classes { get; set; } = string.Empty;
         public bool IsEditable { get; set; } = false;
         public string CssStyle { get; set; } = string.Empty;
+        public int pageIndex { get; set; }
     }
-
-    /*public class PageHeaderEditViewModel
-    {
-        public Guid UserComponentId { get; set; }
-        public UserComponentType UserComponentType { get; set; }
-        public string FieldName { get; set; }
-        public byte[] Value { get; set; }
-        public string Classes { get; set; } = string.Empty;
-        public bool IsEditable { get; set; }
-        public string CssStyle { get; set; } = string.Empty;
-    }*/
 }

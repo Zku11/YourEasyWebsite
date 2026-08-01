@@ -38,24 +38,25 @@ namespace YourEasyWebsite.Controllers
             }
 
             var userSite = await publicSiteService.GetUserSiteByUser(userId);
+
+            if (userSite is null && currentUserService.IsAuthenticated())
+            {
+                await editUserSiteService.CreateUserSite(userId);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userPage);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userSite);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.separator);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.link);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
+                await editUserSiteService.CreateUserPage(userId);
+            }
+
             if (userSite is null)
             {
-                return NotFound();
+                return NotFound("Sitio no encontrado");
             }
 
             List<UserPage> pages = await publicSiteService.GetUserPagesByUserSite(userId, userSite.Id);
-
-            if (pages is null)
-            {
-
-            }
-
-            /*await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userPage);
-            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userSite);
-            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.separator);
-            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.link);
-            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
-            await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);*/
 
             UserPage userPage = pages.Where(p => p.Order == UserPageIndex).FirstOrDefault();
 
@@ -351,7 +352,7 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> EditUserApplicationFieldYouTube(YoutubeVideoEditField model)
+        public async Task<IActionResult> EditUserApplicationFieldYouTube(YoutubeVideoFieldEditViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -368,7 +369,7 @@ namespace YourEasyWebsite.Controllers
 
             if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
             }
             else
             {
@@ -393,7 +394,7 @@ namespace YourEasyWebsite.Controllers
 
             if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
             }
             else
             {
