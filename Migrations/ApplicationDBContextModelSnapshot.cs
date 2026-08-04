@@ -335,6 +335,33 @@ namespace YourEasyWebsite.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserNetworkFeaturedContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ContentUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
+                    b.Property<int>("NetworkType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("UserGenericNetworkProfileId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<int>("UserNetworContentType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserGenericNetworkProfileId");
+
+                    b.ToTable("UserNetworkFeaturedContents");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -435,6 +462,44 @@ namespace YourEasyWebsite.Migrations
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserGenericNetworkProfile", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Followers")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Following")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NetworkType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProfileLink")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
+                    b.Property<string>("PublicUserName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Publications")
+                        .HasColumnType("int");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserGenericNetworkProfile_Description");
+                        });
+
+                    b.HasDiscriminator().HasValue("UserGenericNetworkProfile");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPageHeader", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
@@ -514,6 +579,9 @@ namespace YourEasyWebsite.Migrations
                         {
                             t.Property("Description")
                                 .HasColumnName("UserYoutube_Description");
+
+                            t.Property("Followers")
+                                .HasColumnName("UserYoutube_Followers");
                         });
 
                     b.HasDiscriminator().HasValue("UserYoutube");
@@ -634,6 +702,13 @@ namespace YourEasyWebsite.Migrations
                     b.Navigation("UserSite");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserNetworkFeaturedContent", b =>
+                {
+                    b.HasOne("YourEasyWebsite.Entities.UserGenericNetworkProfile", null)
+                        .WithMany("UserNetworkFeaturedContents")
+                        .HasForeignKey("UserGenericNetworkProfileId");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>
                 {
                     b.HasOne("YourEasyWebsite.Entities.UserSite", "UserSite")
@@ -670,6 +745,11 @@ namespace YourEasyWebsite.Migrations
             modelBuilder.Entity("YourEasyWebsite.Entities.UserSite", b =>
                 {
                     b.Navigation("Pages");
+                });
+
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserGenericNetworkProfile", b =>
+                {
+                    b.Navigation("UserNetworkFeaturedContents");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserYoutube", b =>

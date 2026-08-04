@@ -20,5 +20,8 @@ namespace YourEasyWebsite
         public DbSet<UserYoutube> UserYoutubes { get; set; }
         public DbSet<YouTubeVideo> YouTubeVideos { get; set; }
         public DbSet<UserPageHeader> UserPageHeaders { get; set; }
+        public DbSet<UserGenericNetworkProfile> UserGenericNetworkProfiles { get; set; }
+        public DbSet<UserNetworkFeaturedContent> UserNetworkFeaturedContents { get; set; }
+
     }
 }
