@@ -238,6 +238,9 @@ namespace YourEasyWebsite.Services
                     case UserComponentType.pageHeader:
                         userExternalApplication = UserPageHeader.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
                         break;
+                    case UserComponentType.userNetwork:
+                        userExternalApplication = UserGenericNetworkProfile.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
+                        break;
                     default:
                         return new GenericServiceResponse<int>()
                         {
@@ -478,6 +481,17 @@ namespace YourEasyWebsite.Services
                         else
                         {
                             SetField<UserPage>(responseUserPage.Data, model.FieldName, model.Value);
+                        }
+                        break;
+                    case UserComponentType.userNetwork:
+                        var responseUserNetwork = await GetUserApplication(userId, model);
+                        if (responseUserNetwork.Status == ServiceStatus.Error)
+                        {
+                            return WrongPageResponse();
+                        }
+                        else
+                        {
+                            SetField<UserGenericNetworkProfile>(responseUserNetwork.Data, model.FieldName, model.Value);
                         }
                         break;
                     default:
@@ -914,8 +928,6 @@ namespace YourEasyWebsite.Services
                 };
             }
         }
-
-
 
         private GenericServiceResponse<int> WrongFieldResponse()
         {

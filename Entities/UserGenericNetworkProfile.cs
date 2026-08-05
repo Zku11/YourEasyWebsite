@@ -8,7 +8,7 @@ namespace YourEasyWebsite.Entities
         public NetworkTypes NetworkType { get; set; }
 
         [MaxLength(2048)]
-        public string ProfileLink { get; set; }
+        public string ProfileLink { get; set; } = string.Empty;
 
         public int Followers { get; set; }
 
@@ -16,10 +16,22 @@ namespace YourEasyWebsite.Entities
 
         public int Publications { get; set; }
 
-        public string PublicUserName { get; set; }
+        public string PublicUserName { get; set; } = string.Empty;
 
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
-        public List<UserNetworkFeaturedContent> UserNetworkFeaturedContents { get; set; } 
+        public List<UserNetworkFeaturedContent> UserNetworkFeaturedContents { get; set; } = new List<UserNetworkFeaturedContent>();
+
+        public static UserGenericNetworkProfile CreateNewDefault(Guid id, List<UserPage> Pages)
+        {
+            return new UserGenericNetworkProfile
+            {
+                Id = id,
+                Pages = Pages,
+                Name = "Nueva red",
+                Description = "Agregar descripción",
+                UserSiteId = Pages[0].UserSiteId
+            };
+        }
     }
 }

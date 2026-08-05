@@ -99,6 +99,10 @@
 					{
 						<partial name="_UserPageHeader" model="@userApplication" />
 					}
+					else if (userApplication is UserGenericNetworkProfileViewModel)
+					{
+						<partial name="_UserGenericNetwork" model="@userApplication" />
+					}
 				</article>
 			}
 		}
@@ -132,6 +136,7 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modela"></partial>
+
 					@{
 						var modelb = new AddUserAppPanelViewModel()
 						{
@@ -143,6 +148,7 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modelb"></partial>
+
 					@{
 						var modelc = new AddUserAppPanelViewModel()
 						{
@@ -154,6 +160,7 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modelc"></partial>
+
 					@{
 						var modeld = new AddUserAppPanelViewModel()
 						{
@@ -165,6 +172,18 @@
 						};
 					}
 					<partial name="_AddUserAppPanel" model="@modeld"></partial>
+
+					@{
+						var modele = new AddUserAppPanelViewModel()
+						{
+							PanelName = "Redes sociales",
+							PageId = Model.UserPage.Id,
+							PageIndex = Model.UserPage.Order,
+							AllUserApplications = Model.AllUserApplications,
+							applicationType = UserComponentType.userNetwork
+						};
+					}
+					<partial name="_AddUserAppPanel" model="@modele"></partial>
 				</div>
 			</div>
 		</section>

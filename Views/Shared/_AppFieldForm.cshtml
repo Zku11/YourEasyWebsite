@@ -1,7 +1,8 @@
 ﻿@using YourEasyWebsite.Models.PublicSite;
-@model AppFieldEditViewModel
+@model AppFieldEditViewModel;
 
 @{
+	string inputTypeValue = "text";
 	if (Model.IsEditable)
 	{
 		<form class="app-field-form w-100 border rounded mb-3" asp-action="EditUserApplicationField">
@@ -9,7 +10,7 @@
 			<input type="hidden" name="UserComponentType" value="@Model.UserComponentType" />
 			<input type="hidden" name="FieldName" value="@Model.FieldName" />
 			<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
-			<input class="app-field w-100 custom-user-font @Model.Classes" style="color:@Model.CssStyle; background-color: transparent;" name="Value" value="@Model.Value" />
+			<input placeholder="@Model.FieldName" class="app-field w-100 custom-user-font @Model.Classes" style="color:@Model.CssStyle; background-color: transparent;" name="Value" value="@Model.Value" />
 			<button class="app-field-submit d-none" type="submit">
 				OK
 			</button>

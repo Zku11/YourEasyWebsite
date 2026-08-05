@@ -21,6 +21,17 @@
             CssStyle = appFieldEditView.CssStyle;
         }
 
+        public AppFieldEdit(AppFieldEditViewModelInteger appFieldEditView)
+        {
+            UserComponentId = appFieldEditView.UserComponentId;
+            UserComponentType = appFieldEditView.UserComponentType;
+            FieldName = appFieldEditView.FieldName;
+            Value = appFieldEditView.Value;
+            Classes = appFieldEditView.Classes;
+            IsEditable = appFieldEditView.IsEditable;
+            CssStyle = appFieldEditView.CssStyle;
+        }
+
         public AppFieldEdit(YoutubeVideoFieldEditViewModel youtubeVideoEditField)
         {
             UserComponentId = youtubeVideoEditField.UserComponentId;
@@ -30,6 +41,17 @@
             Classes = youtubeVideoEditField.Classes;
             IsEditable = youtubeVideoEditField.IsEditable;
             CssStyle = youtubeVideoEditField.CssStyle;
+        }
+
+        public AppFieldEdit(UserNetworkFieldEditViewModel userNetworkEditField)
+        {
+            UserComponentId = userNetworkEditField.UserComponentId;
+            UserComponentType = userNetworkEditField.UserComponentType;
+            FieldName = userNetworkEditField.FieldName;
+            Value = userNetworkEditField.Value;
+            Classes = userNetworkEditField.Classes;
+            IsEditable = userNetworkEditField.IsEditable;
+            CssStyle = userNetworkEditField.CssStyle;
         }
     }
 }

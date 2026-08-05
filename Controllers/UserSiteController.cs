@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YourEasyWebsite.Entities;
+using YourEasyWebsite.Migrations;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
 using YourEasyWebsite.Services;
@@ -48,6 +49,7 @@ namespace YourEasyWebsite.Controllers
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.link);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
+                await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userNetwork);
                 await editUserSiteService.CreateUserPage(userId);
             }
 
@@ -97,18 +99,24 @@ namespace YourEasyWebsite.Controllers
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
                         userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex, styles));
                     }
+                    else if (userApp is UserGenericNetworkProfile)
+                    {
+                        var userNetwork = (UserGenericNetworkProfile)userApp;
+                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userNetwork).ToList();
+                        userAppsViewModel.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, styles));
+                    }
                     else if (userApp is UserPageHeader)
                     {
                         var userPageHeader = (UserPageHeader)userApp;
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
-                        if (styles.Count == 0)
+                        /*if (styles.Count == 0)
                         {
                             var stylesResponse = await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
                             if (stylesResponse.Status == ServiceStatus.Success)
                             {
                                 styles = stylesResponse.Data;
                             }
-                        }
+                        }*/
                         string base64Image = "";
                         if (userPageHeader.BackgroundImageData is not null)
                         {
@@ -183,6 +191,11 @@ namespace YourEasyWebsite.Controllers
                     {
                         var userPageHeader = (UserPageHeader)externalApplication;
                         externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, "", null));
+                    }
+                    else if (externalApplication is UserGenericNetworkProfile)
+                    {
+                        var userNetwork = (UserGenericNetworkProfile)externalApplication;
+                        externalApps.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -378,6 +391,56 @@ namespace YourEasyWebsite.Controllers
         }
 
         public async Task<IActionResult> EditUserApplicationField(AppFieldEditViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Error en el modelo");
+            }
+
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, new AppFieldEdit(model));
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
+        public async Task<IActionResult> EditUserApplicationFieldInteger(AppFieldEditViewModelInteger model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Error en el modelo");
+            }
+
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.EditUserApplicationField(userId, new AppFieldEdit(model));
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
+            }
+            else
+            {
+                return NotFound(result.Message);
+            }
+        }
+
+        public async Task<IActionResult> EditUserApplicationFieldNetworks(UserNetworkFieldEditViewModel model)
         {
             if (!ModelState.IsValid)
             {

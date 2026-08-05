@@ -1,0 +1,24 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@model AppFieldEditViewModelInteger;
+
+@{
+	if (Model.IsEditable)
+	{
+		<form class="app-field-form w-100 border rounded mb-3" asp-action="EditUserApplicationFieldInteger">
+			<input type="hidden" name="UserComponentId" value="@Model.UserComponentId" />
+			<input type="hidden" name="UserComponentType" value="@Model.UserComponentType" />
+			<input type="hidden" name="FieldName" value="@Model.FieldName" />
+			<input type="hidden" name="pageIndex" value="@Model.pageIndex" />
+			<input type="number" placeholder="@Model.FieldName" class="app-field w-100 custom-user-font @Model.Classes" style="color:@Model.CssStyle; background-color: transparent;" name="Value" value="@Model.Value" />
+			<button class="app-field-submit d-none" type="submit">
+				OK
+			</button>
+		</form>
+	}
+	else
+	{
+		<div class="row custom-user-font">
+			<h2 class="@Model.Classes" style="color:@Model.CssStyle">@Model.Value</h2>
+		</div>
+	}
+}

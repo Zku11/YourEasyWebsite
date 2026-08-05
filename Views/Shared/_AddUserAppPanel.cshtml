@@ -73,6 +73,20 @@
 						</ul>
 					}
 					break;
+				case UserComponentType.userNetwork:
+					var userNetworks = Model.AllUserApplications.Where(ua => ua is UserGenericNetworkProfileViewModel);
+					if (userNetworks is not null)
+					{
+						<ul class="list-unstyled">
+							@foreach (var userNetwork in userNetworks)
+							{
+								<li>
+									<partial name="_PlaceApplicationForm" model="@userNetwork" />
+								</li>
+							}
+						</ul>
+					}
+					break;
 			}
 
 		}

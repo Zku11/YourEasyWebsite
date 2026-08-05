@@ -9,7 +9,7 @@ namespace YourEasyWebsite.Entities
 
         public NetworkTypes NetworkType { get; set; }
 
-        public UserNetworContentType UserNetworContentType { get; set; }
+        public UserNetworContentTypes UserNetworContentType { get; set; }
 
         [MaxLength(2048)]
         public string ContentUrl { get; set; }

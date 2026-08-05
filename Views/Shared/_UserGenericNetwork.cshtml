@@ -1,0 +1,300 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@using YourEasyWebsite.Entities;
+@model UserGenericNetworkProfileViewModel;
+
+@{
+	var boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+	var titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	var descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "#fff";
+
+	string componentShape;
+	string shadow = "";
+	switch (boxStyle.ComponentShape)
+	{
+		case ComponentShape.filled:
+			componentShape = "";
+			break;
+		case ComponentShape.lines:
+			componentShape = "border: 5px solid " + boxStyle.Color;
+			break;
+		case ComponentShape.shadow:
+			shadow = "box-shadow: 15px 15px " + boxStyle.Color + ";";
+			componentShape = "border: 1px solid " + boxStyle.Color;
+			break;
+		default:
+			componentShape = "";
+			break;
+	}
+
+	string followersText = "";
+	switch (Model.NetworkType)
+	{
+		case NetworkTypes.YouTube:
+			followersText = "Suscriptores";
+			break;
+		case NetworkTypes.Facebook:
+			followersText = "Seguidores";
+			break;
+	}
+}
+
+<div class="row px-5 py-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none" style="min-height:50px; background-color:@backgroundColor; @componentShape; @shadow;">
+
+	@if (Model.isEditable)
+	{
+		<div class="hover-trigger mb-5">
+			<div class="row">
+				<div class="col-auto">
+					<i class="bi bi-pencil-square ms-1"></i>
+				</div>
+				<div class="col-2">
+					<span class="fs-6">(Red del usuario)</span>
+				</div>
+			</div>
+			<div class="row hover-hidden position-absolute p-2 rounded bg-light bg-gradient shadow border">
+				<div class="col-auto">
+					<partial name="_RemoveApplicationForm" model="@Model" />
+				</div>
+				<div class="col-auto">
+					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.pageIndex,
+						SetComponentShape = true,
+						SetColor = true,
+						SetBoxCorners = true
+					};
+				}
+				<div class="col-auto">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				</div>
+			</div>
+		</div>
+	}
+
+	<!--Name field-->
+	<div class="row">
+		@if (Model.isEditable)
+		{
+			<div class="col-2">
+				<div class="justify-content-between mb-1">
+					<form asp-action="EditUserApplicationFieldNetworks" class="select-form ">
+						<input type="hidden" name="UserComponentId" value="@Model.Id" />
+						<input type="hidden" name="UserComponentType" value="@UserComponentType.userNetwork" />
+						<input type="hidden" name="FieldName" value="NetworkType" />
+						<select name="Value" asp-for="@Model.NetworkType" asp-items="Html.GetEnumSelectList<NetworkTypes>()" class="form-select rounded w-100">
+							<option value="">-- Seleccione una opción --</option>
+						</select>
+						<button class="fs-5 btn btn-secondary col-4 d-none" type="submit">
+							OK
+						</button>
+					</form>
+				</div>
+			</div>
+		}
+
+		<div class="col-auto fs-3">
+			@{
+				switch (Model.NetworkType)
+				{
+					case NetworkTypes.X:
+						<i class="bi bi-twitter-x"></i>
+						break;
+					case NetworkTypes.Facebook:
+						<i class="bi bi-facebook"></i>
+						break;
+					case NetworkTypes.YouTube:
+						<i class="bi bi-youtube"></i>
+						break;
+					case NetworkTypes.TikTok:
+						<i class="bi bi-tiktok"></i>
+						break;
+				}
+			}
+		</div>
+
+		<div class="col-4">
+			@{
+				var partialModel = new AppFieldEditViewModel()
+				{
+					UserComponentId = Model.Id,
+					UserComponentType = UserComponentType.userNetwork,
+					FieldName = "Name",
+					Value = Model.Name,
+					Classes = "fs-4 col-9 rounded",
+					IsEditable = Model.isEditable,
+					CssStyle = titleStyle?.Color,
+					pageIndex = Model.pageIndex
+				};
+			}
+			<div class="row">
+				<div class="col">
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
+				</div>
+				<div class="col-2">
+					<!--Name style edit-->
+					@if (Model.isEditable)
+					{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = titleStyle,
+							PageIndex = Model.pageIndex,
+							SetColor = true
+						};
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+
+		<div class="col-4">
+			@{
+				var partialModela = new AppFieldEditViewModel()
+				{
+					UserComponentId = Model.Id,
+					UserComponentType = UserComponentType.userNetwork,
+					FieldName = "PublicUserName",
+					Value = Model.PublicUserName,
+					Classes = "fs-4 col-9 rounded",
+					IsEditable = Model.isEditable,
+					CssStyle = titleStyle?.Color,
+					pageIndex = Model.pageIndex
+				};
+			}
+			<div class="row">
+				<div class="col">
+					<partial name="_AppFieldForm" model="@partialModela"></partial>
+				</div>
+				<div class="col-2">
+					<!--Name style edit-->
+					@if (Model.isEditable)
+					{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = titleStyle,
+							PageIndex = Model.pageIndex,
+							SetColor = true
+						};
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+
+		<!--Proflie link edit-->
+		<div class="col-8 text-end">
+			@{
+				if (Model.isEditable)
+				{
+					var partialModelb = new AppFieldEditViewModel()
+					{
+						UserComponentId = Model.Id,
+						UserComponentType = UserComponentType.userNetwork,
+						FieldName = "ProfileLink",
+						Value = Model.ProfileLink,
+						Classes = "fs-4 rounded text-end",
+						IsEditable = Model.isEditable,
+						CssStyle = titleStyle.Color
+					};
+					<div class="row">
+						<div class="col-11">
+							<partial name="_AppFieldForm" model="@partialModelb"></partial>
+						</div>
+						<div class="col-1">
+							@{
+								var styleFormModel = new ChangeStyleFormViewModel()
+								{
+									StylableComponent = titleStyle,
+									PageIndex = Model.pageIndex,
+									SetColor = true
+								};
+							}
+							<div class="hover-trigger">
+								<div class="row">
+									<i class="bi bi-pencil-square ms-1"></i>
+								</div>
+								<div class="hover-hidden">
+									<partial name="_EditComponentStyle" model="@styleFormModel" />
+								</div>
+							</div>
+						</div>
+					</div>
+				}
+				else
+				{
+					<!--Profile link field-->
+					<div class="row w-100 custom-user-font">
+						<a href="@Model.ProfileLink" target="_blank" rel="noopener noreferrer" class="fs-4" style="color:@titleStyle.Color">
+							@Model.ProfileLink
+						</a>
+					</div>
+				}
+			}
+		</div>
+
+	</div>
+
+	<div class="ror">
+		<div class="col-4">
+			@{
+				var partialModelc = new AppFieldEditViewModelInteger()
+				{
+					UserComponentId = Model.Id,
+					UserComponentType = UserComponentType.userNetwork,
+					FieldName = "Followers",
+					Value = Model.Followers,
+					Classes = "fs-4 col-9 rounded",
+					IsEditable = Model.isEditable,
+					CssStyle = titleStyle?.Color,
+					pageIndex = Model.pageIndex
+				};
+			}
+			<div class="row">
+				<div class="col">
+					@followersText :
+				</div>
+				<div class="col">
+					<partial name="_AppFieldFormInteger" model="@partialModelc"></partial>
+				</div>
+				<div class="col-2">
+					<!--Name style edit-->
+					@if (Model.isEditable)
+					{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = titleStyle,
+							PageIndex = Model.pageIndex,
+							SetColor = true
+						};
+						<div class="hover-trigger">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

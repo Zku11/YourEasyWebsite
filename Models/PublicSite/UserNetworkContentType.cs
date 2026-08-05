@@ -1,4 +1,4 @@
 ﻿namespace YourEasyWebsite.Models.PublicSite
 {
-    public enum UserNetworContentType {Video, Audio, Image }
+    public enum UserNetworContentTypes {Video, Audio, Image }
 }
