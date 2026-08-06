@@ -476,6 +476,9 @@ namespace YourEasyWebsite.Migrations
                     b.Property<int>("Following")
                         .HasColumnType("int");
 
+                    b.Property<int>("Likes")
+                        .HasColumnType("int");
+
                     b.Property<int>("NetworkType")
                         .HasColumnType("int");
 

@@ -16,6 +16,8 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public int Publications { get; set; }
 
+        public int Likes { get; set; }
+
         public string PublicUserName { get; set; }
 
         public string Description { get; set; }
@@ -33,6 +35,7 @@ namespace YourEasyWebsite.Models.PublicSite
             Publications = userGenericNetworkProfile.Publications;
             PublicUserName = userGenericNetworkProfile.PublicUserName;
             Description = userGenericNetworkProfile.Description;
+            ProfileLink = userGenericNetworkProfile.ProfileLink;
             foreach (var userContent in userGenericNetworkProfile.UserNetworkFeaturedContents)
             {
                 UserNetworkFeaturedContentsVM.Add(new UserNetworkFeaturedContentViewModel(userContent));

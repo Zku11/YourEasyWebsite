@@ -16,6 +16,8 @@ namespace YourEasyWebsite.Entities
 
         public int Publications { get; set; }
 
+        public int Likes { get; set; }
+
         public string PublicUserName { get; set; } = string.Empty;
 
         public string Description { get; set; } = string.Empty;
