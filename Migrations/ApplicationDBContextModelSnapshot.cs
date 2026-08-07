@@ -349,7 +349,7 @@ namespace YourEasyWebsite.Migrations
                     b.Property<int>("NetworkType")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("UserGenericNetworkProfileId")
+                    b.Property<Guid>("UserGenericNetworkProfileId")
                         .HasColumnType("char(36)");
 
                     b.Property<int>("UserNetworContentType")
@@ -707,9 +707,13 @@ namespace YourEasyWebsite.Migrations
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserNetworkFeaturedContent", b =>
                 {
-                    b.HasOne("YourEasyWebsite.Entities.UserGenericNetworkProfile", null)
+                    b.HasOne("YourEasyWebsite.Entities.UserGenericNetworkProfile", "UserGenericNetworkProfile")
                         .WithMany("UserNetworkFeaturedContents")
-                        .HasForeignKey("UserGenericNetworkProfileId");
+                        .HasForeignKey("UserGenericNetworkProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserGenericNetworkProfile");
                 });
 
             modelBuilder.Entity("YourEasyWebsite.Entities.UserPage", b =>

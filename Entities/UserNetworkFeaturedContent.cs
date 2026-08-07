@@ -13,5 +13,10 @@ namespace YourEasyWebsite.Entities
 
         [MaxLength(2048)]
         public string ContentUrl { get; set; }
+
+        public UserGenericNetworkProfile UserGenericNetworkProfile { get; set; }
+
+        public Guid UserGenericNetworkProfileId { get; set; }
+
     }
 }

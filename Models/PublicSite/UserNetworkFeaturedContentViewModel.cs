@@ -14,6 +14,10 @@ namespace YourEasyWebsite.Models.PublicSite
         [MaxLength(2048)]
         public string ContentUrl { get; set; }
 
+        public Guid UserGenericNetworkProfileId { get; set; }
+
+        public int PageIndex { get; set; }
+
         public UserNetworkFeaturedContentViewModel(){}
 
         public UserNetworkFeaturedContentViewModel(UserNetworkFeaturedContent userNetworkFeaturedContent)
@@ -21,6 +25,8 @@ namespace YourEasyWebsite.Models.PublicSite
             Id = userNetworkFeaturedContent.Id;
             NetworkType = userNetworkFeaturedContent.NetworkType;
             UserNetworContentType = userNetworkFeaturedContent.UserNetworContentType;
+            ContentUrl = userNetworkFeaturedContent.ContentUrl;
+            UserGenericNetworkProfileId = userNetworkFeaturedContent.UserGenericNetworkProfileId;
         }
     }
 }

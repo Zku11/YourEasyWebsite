@@ -26,6 +26,8 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<UserYoutube>> UpdateYoutubeChannel(string userId, Guid id);
         Task<GenericServiceResponse<UserSite>> CreateUserSite(string userId);
+        Task<GenericServiceResponse<int>> CreateNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model);
+        Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model);
     }
 
     public class EditUserSiteService : IEditUserSiteService
@@ -929,6 +931,89 @@ namespace YourEasyWebsite.Services
             }
         }
 
+        public async Task<GenericServiceResponse<int>> CreateNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var userNetwork = await applicationDBContext.UserGenericNetworkProfiles
+                    .Where(un => un.UserSite.UserId == userId && un.Id == model.UserGenericNetworkProfileId)
+                    .FirstOrDefaultAsync();
+
+                if(userNetwork is null)
+                {
+                    return new GenericServiceResponse<int>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Red de usuario no encontrada"
+                    };
+                }
+
+                var content = new UserNetworkFeaturedContent()
+                {
+                    Id = Guid.NewGuid(),
+                    NetworkType = model.NetworkType,
+                    UserNetworContentType = model.UserNetworContentType,
+                    UserGenericNetworkProfileId = model.UserGenericNetworkProfileId,
+                    ContentUrl = model.ContentUrl
+                };
+
+                applicationDBContext.Add(content);
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = model.PageIndex
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                await applicationDBContext.UserNetworkFeaturedContents
+                    .Where(un => un.UserGenericNetworkProfile.UserSite.UserId == userId && un.Id == model.Id)
+                    .ExecuteDeleteAsync();
+
+                await applicationDBContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = model.PageIndex
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<int>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error"
+                };
+            }
+        }
+
+        //Private methods
         private GenericServiceResponse<int> WrongFieldResponse()
         {
             return new GenericServiceResponse<int>()

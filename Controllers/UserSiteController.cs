@@ -103,20 +103,14 @@ namespace YourEasyWebsite.Controllers
                     {
                         var userNetwork = (UserGenericNetworkProfile)userApp;
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userNetwork).ToList();
+                        var featuredContents = await publicSiteService.GetFeaturedContents(userNetwork.Id);
+                        userNetwork.UserNetworkFeaturedContents = featuredContents;
                         userAppsViewModel.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserPageHeader)
                     {
                         var userPageHeader = (UserPageHeader)userApp;
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
-                        /*if (styles.Count == 0)
-                        {
-                            var stylesResponse = await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
-                            if (stylesResponse.Status == ServiceStatus.Success)
-                            {
-                                styles = stylesResponse.Data;
-                            }
-                        }*/
                         string base64Image = "";
                         if (userPageHeader.BackgroundImageData is not null)
                         {
@@ -578,6 +572,56 @@ namespace YourEasyWebsite.Controllers
             if (result.Status == ServiceStatus.Success)
             {
                 return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
+
+        public async Task<IActionResult> CreateNetworkFeaturedContent(UserNetworkFeaturedContentViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Datos enviados incorrectos");
+            }
+
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.CreateNetworkFeaturedContent(userId, model);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
+
+        public async Task<IActionResult> DeleteNetworkFeaturedContent(UserNetworkFeaturedContentViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Datos enviados incorrectos");
+            }
+
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+
+            GenericServiceResponse<int> result = await editUserSiteService.DeleteNetworkFeaturedContent(userId, model);
+
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = result.Data });
             }
             else
             {
