@@ -346,14 +346,24 @@ namespace YourEasyWebsite.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
 
+                    b.Property<byte[]>("ImageData")
+                        .IsRequired()
+                        .HasMaxLength(5242880)
+                        .HasColumnType("longblob");
+
+                    b.Property<string>("ImageFileContentType")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<int>("NetworkType")
                         .HasColumnType("int");
 
                     b.Property<Guid>("UserGenericNetworkProfileId")
                         .HasColumnType("char(36)");
-
-                    b.Property<int>("UserNetworContentType")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

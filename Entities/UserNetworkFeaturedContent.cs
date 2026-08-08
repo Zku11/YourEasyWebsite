@@ -7,9 +7,14 @@ namespace YourEasyWebsite.Entities
     {
         public Guid Id { get; set; }
 
+        public string Name { get; set; }
+
         public NetworkTypes NetworkType { get; set; }
 
-        public UserNetworContentTypes UserNetworContentType { get; set; }
+        [MaxLength(5242880)]
+        public byte[] ImageData { get; set; }
+
+        public string ImageFileContentType { get; set; }
 
         [MaxLength(2048)]
         public string ContentUrl { get; set; }

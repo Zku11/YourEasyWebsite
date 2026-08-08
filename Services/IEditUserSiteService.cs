@@ -27,7 +27,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<UserYoutube>> UpdateYoutubeChannel(string userId, Guid id);
         Task<GenericServiceResponse<UserSite>> CreateUserSite(string userId);
         Task<GenericServiceResponse<int>> CreateNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model);
-        Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model);
+        Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, Guid Id);
     }
 
     public class EditUserSiteService : IEditUserSiteService
@@ -953,11 +953,19 @@ namespace YourEasyWebsite.Services
                 var content = new UserNetworkFeaturedContent()
                 {
                     Id = Guid.NewGuid(),
+                    Name = model.Name,
                     NetworkType = model.NetworkType,
-                    UserNetworContentType = model.UserNetworContentType,
                     UserGenericNetworkProfileId = model.UserGenericNetworkProfileId,
                     ContentUrl = model.ContentUrl
                 };
+
+                content.ImageFileContentType = model.ImageFile.ContentType;
+
+                using (var memoryStream = new MemoryStream())
+                {
+                    await model.ImageFile.CopyToAsync(memoryStream);
+                    content.ImageData = memoryStream.ToArray();
+                }
 
                 applicationDBContext.Add(content);
 
@@ -971,25 +979,25 @@ namespace YourEasyWebsite.Services
                     Data = model.PageIndex
                 };
             }
-            catch (Exception)
+            catch (Exception err)
             {
                 await transaction.RollbackAsync();
                 return new GenericServiceResponse<int>()
                 {
                     Status = ServiceStatus.Error,
-                    Message = "Error"
+                    Message = "Error:" + err.Message
                 };
             }
         }
 
-        public async Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model)
+        public async Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, Guid Id)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
 
             try
             {
                 await applicationDBContext.UserNetworkFeaturedContents
-                    .Where(un => un.UserGenericNetworkProfile.UserSite.UserId == userId && un.Id == model.Id)
+                    .Where(un => un.UserGenericNetworkProfile.UserSite.UserId == userId && un.Id == Id)
                     .ExecuteDeleteAsync();
 
                 await applicationDBContext.SaveChangesAsync();
@@ -998,8 +1006,7 @@ namespace YourEasyWebsite.Services
 
                 return new GenericServiceResponse<int>()
                 {
-                    Status = ServiceStatus.Success,
-                    Data = model.PageIndex
+                    Status = ServiceStatus.Success
                 };
             }
             catch (Exception)

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using YourEasyWebsite.Entities;
-using YourEasyWebsite.Migrations;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
 using YourEasyWebsite.Services;
@@ -111,12 +110,7 @@ namespace YourEasyWebsite.Controllers
                     {
                         var userPageHeader = (UserPageHeader)userApp;
                         var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
-                        string base64Image = "";
-                        if (userPageHeader.BackgroundImageData is not null)
-                        {
-                            base64Image = $"data:{userPageHeader.ImageFileContentType};base64,{Convert.ToBase64String(userPageHeader.BackgroundImageData)}";
-                        }
-                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, base64Image, styles));
+                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserYoutube)
                     {
@@ -184,7 +178,7 @@ namespace YourEasyWebsite.Controllers
                     else if (externalApplication is UserPageHeader)
                     {
                         var userPageHeader = (UserPageHeader)externalApplication;
-                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, "", null));
+                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserGenericNetworkProfile)
                     {
@@ -579,7 +573,7 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> CreateNetworkFeaturedContent(UserNetworkFeaturedContentViewModel model)
+        public async Task<IActionResult> CreateNetworkFeaturedContent([FromForm] UserNetworkFeaturedContentViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -604,9 +598,9 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> DeleteNetworkFeaturedContent(UserNetworkFeaturedContentViewModel model)
+        public async Task<IActionResult> DeleteNetworkFeaturedContent(Guid Id, int PageIndex)
         {
-            if (!ModelState.IsValid)
+            if (Id == Guid.Empty)
             {
                 return BadRequest("Datos enviados incorrectos");
             }
@@ -617,11 +611,11 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            GenericServiceResponse<int> result = await editUserSiteService.DeleteNetworkFeaturedContent(userId, model);
+            GenericServiceResponse<int> result = await editUserSiteService.DeleteNetworkFeaturedContent(userId, Id);
 
             if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+                return RedirectToAction("Index", new { UserPageIndex = PageIndex });
             }
             else
             {

@@ -454,13 +454,6 @@
 			</div>
 		</div>
 
-		
-
-	</div>
-
-	<div class="col-4">
-
-		<!--Proflie link edit-->
 		<div class="row">
 			@{
 				if (Model.isEditable)
@@ -479,27 +472,101 @@
 						<div class="col-11">
 							<partial name="_AppFieldForm" model="@partialModelb"></partial>
 						</div>
-						<div class="col-1">
-							@{
-								var styleFormModel = new ChangeStyleFormViewModel()
-								{
-									StylableComponent = titleStyle,
-									PageIndex = Model.pageIndex,
-									SetColor = true
-								};
-							}
-							<div class="hover-trigger">
-								<div class="row">
-									<i class="bi bi-pencil-square ms-1"></i>
-								</div>
-								<div class="hover-hidden">
-									<partial name="_EditComponentStyle" model="@styleFormModel" />
-								</div>
-							</div>
-						</div>
 					</div>
 				}
-				else
+			}
+		</div>
+
+	</div>
+
+	<div class="col-3">
+		@{
+			if (Model.isEditable)
+			{
+				<div class="border border-1 rounded p-1">
+					<div class="row fs-6">
+						<span class="mb-1 fw-bold">Agregar contenido destacado</span>
+					</div>
+					<div class="row mb-2 fs-6">
+						<form asp-action="CreateNetworkFeaturedContent" enctype="multipart/form-data" method="post">
+							<input type="hidden" name="UserGenericNetworkProfileId" value="@Model.Id" />
+							<input type="hidden" name="NetworkType" value="@Model.NetworkType" />
+							<input type="hidden" name="PageIndex" value="@Model.pageIndex" />
+							<input type="text" name="Name" placeholder="Nombre del contenido" class="mb-1" />
+							<label for="ImageFile">Miniatura:</label>
+							<input type="file" name="ImageFile" class="mb-2" />
+							<input type="text" name="ContentUrl" placeholder="URL al contenido" class="mb-1" />
+							<button type="submit" class="btn btn-primary btn-sm">OK</button>
+						</form>
+					</div>
+				</div>
+			}
+		}
+
+		@{
+			if (Model.UserNetworkFeaturedContentsVM.Count > 0)
+			{
+				<div class="row">
+					@{
+						var withinterval = Model.isEditable ? "" : "data-bs-ride=carousel";
+						var interval = Model.isEditable ? "" : "data-bs-interval=2000";
+					}
+					
+					<div id="carouselExample" class="carousel slide p-1" @withinterval >
+						<div class="carousel-inner rounded">
+							@{
+								string itemClass = "carousel-item active";
+							}
+							@foreach (var content in Model.UserNetworkFeaturedContentsVM)
+							{
+								<a class="@itemClass fs-6 h-100" @interval href="@content.ContentUrl" target="_blank" rel="noreferrer">
+									@if (Model.isEditable)
+									{
+										<div class="row justify-content-end">
+											<form asp-action="DeleteNetworkFeaturedContent">
+												<input type="hidden" name="Id" value="@content.Id" />
+												<input type="hidden" name="PageIndex" value="@Model.pageIndex" />
+												<button type="submit" class="btn btn-danger btn-sm">Borrar</button>
+											</form>
+										</div>
+									}
+									<div class="row">
+										<span>
+											@content.Name
+										</span>
+									</div>
+									<div class="row" style="height:150px">
+										<img src="@content.Base64Image" />
+									</div>
+								</a>
+								itemClass = "carousel-item";
+							}
+						</div>
+						@{
+							if (Model.isEditable)
+							{
+								<button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+									<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+									<span class="visually-hidden">Previous</span>
+								</button>
+								<button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+									<span class="carousel-control-next-icon" aria-hidden="true"></span>
+									<span class="visually-hidden">Next</span>
+								</button>
+							}
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+
+	<div class="col-1">
+
+		<!--Proflie link edit-->
+		<div class="row">
+			@{
+				if(!Model.isEditable)
 				{
 					<!--Profile link field-->
 					<div class="row w-100 custom-user-font justify-content-end">
@@ -510,77 +577,6 @@
 				}
 			}
 		</div>
-
-		@{
-			if (Model.isEditable)
-			{
-				<div class="row mb-2">
-					<form asp-action="CreateNetworkFeaturedContent">
-						<input type="hidden" name="UserGenericNetworkProfileId" value="@Model.Id" />
-						<input type="hidden" name="NetworkType" value="@Model.NetworkType" />
-						<input type="hidden" name="PageIndex" value="@Model.pageIndex" />
-						<select name="UserNetworContentType"
-								asp-items="Html.GetEnumSelectList<UserNetworContentTypes>()"
-								class="form-select rounded w-50">
-							<option value="">-- Seleccione una opción --</option>
-						</select>
-						<input type="text" name="ContentUrl" />
-						<button type="submit">OK</button>
-					</form>
-				</div>
-			}
-		}
-
-		@{
-			if (Model.UserNetworkFeaturedContentsVM.Count > 0 )
-			{
-				<div class="row mb-3">
-
-					<div id="carouselExample" class="carousel slide bg-body-secondary">
-						<div class="carousel-inner">
-							@{
-								string itemClass = "carousel-item active";
-							}
-							@foreach (var content in Model.UserNetworkFeaturedContentsVM)
-							{
-								<div class="@itemClass fs-6">
-									@if (Model.isEditable)
-									{
-										<div class="row justify-content-end">
-											<form asp-action="DeleteNetworkFeaturedContent">
-												<input type="hidden" name="Id" value="@content.Id" />
-												<input type="hidden" name="UserGenericNetworkProfileId" value="@Model.Id" />
-												<input type="hidden" name="PageIndex" value="@Model.pageIndex" />
-												<input type="hidden" name="NetworkType" value="@content.NetworkType" />
-												<input type="hidden" name="ContentUrl" value="@content.ContentUrl" />
-												<button type="submit" class="btn btn-danger btn-sm">Borrar</button>
-											</form>
-										</div>
-									}
-									<div class="row">
-										@switch (content.UserNetworContentType)
-										{
-											case UserNetworContentTypes.Video:
-												<img src="https://yt3.ggpht.com/proxy/0mgNBVCpVOOavoUweJtckEId4bUPMhJB9BbTrGg21HvZlwuUOY38EwQ7qWMehy4ys_1f-8Mz6ktw1N1x1KotTv0-a0hJyDqvU1e8OdA8aKUF146cnk7aH8W9y3DPtkq4RQ=w1161-h603-nd" />
-												break;
-										}
-									</div>
-								</div>
-								itemClass = "carousel-item";
-							}
-						</div>
-						<button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
-							<span class="carousel-control-prev-icon" aria-hidden="true"></span>
-							<span class="visually-hidden">Previous</span>
-						</button>
-						<button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
-							<span class="carousel-control-next-icon" aria-hidden="true"></span>
-							<span class="visually-hidden">Next</span>
-						</button>
-					</div>
-				</div>
-			}
-		}
 
 	</div>
 
