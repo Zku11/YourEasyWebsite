@@ -29,7 +29,7 @@ namespace YourEasyWebsite.Models.PublicSite
         public UserYoutubeViewModel() { }
 
         public UserYoutubeViewModel(UserYoutube userYoutube, bool isEditable, int pageIndex, List<StylableComponent> styles) 
-            : base(userYoutube, isEditable, pageIndex, styles)
+            : base(userYoutube, UserComponentType.userYoutube, "_UserYoutube", isEditable, pageIndex, styles)
         {
             ChannelId = userYoutube.ChannelId;
             ChannelName = userYoutube.ChannelName;

@@ -1,7 +1,4 @@
-﻿using Google.Apis.Auth.OAuth2;
-using Google.Apis.YouTube.v3;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
@@ -20,7 +17,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
         Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
         Task<GenericServiceResponse<int>> EditUserApplicationField(string userId, AppFieldEdit model);
-        Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UserPageHeaderViewModel model);
+        Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UploadFileRequest model);
         Task<GenericServiceResponse<int>> PlaceUserApplication(string userId, Guid userApplicationId, Guid pageId);
         Task<GenericServiceResponse<int>> RegisterYoutubeChannel(string userId, Guid id, string Handle);
         Task<GenericServiceResponse<int>> RemoveUserApplication(string userId, Guid userApplicationId, Guid pageId);
@@ -28,6 +25,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<UserSite>> CreateUserSite(string userId);
         Task<GenericServiceResponse<int>> CreateNetworkFeaturedContent(string userId, UserNetworkFeaturedContentViewModel model);
         Task<GenericServiceResponse<int>> DeleteNetworkFeaturedContent(string userId, Guid Id);
+        Task<GenericServiceResponse<UserAboutMe>> ChangeUserAboutMeImage(string userId, UploadFileRequest model);
     }
 
     public class EditUserSiteService : IEditUserSiteService
@@ -243,6 +241,9 @@ namespace YourEasyWebsite.Services
                     case UserComponentType.userNetwork:
                         userExternalApplication = UserGenericNetworkProfile.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
                         break;
+                    case UserComponentType.userAboutMe:
+                        userExternalApplication = UserAboutMe.CreateNewDefault(Guid.NewGuid(), new List<UserPage> { userPage });
+                        break;
                     default:
                         return new GenericServiceResponse<int>()
                         {
@@ -267,9 +268,10 @@ namespace YourEasyWebsite.Services
 
                 applicationDBContext.Add(order);
                 applicationDBContext.Add(userExternalApplication);
-                await applicationDBContext.SaveChangesAsync();
 
+                await applicationDBContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
                 return new GenericServiceResponse<int>()
                 {
                     Status = ServiceStatus.Success,
@@ -884,15 +886,13 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        public async Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UserPageHeaderViewModel model)
+        public async Task<GenericServiceResponse<UserPageHeader>> ChangeUserPageHeaderImage(string userId, UploadFileRequest model)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
-
             try
             {
                 UserPageHeader pageHeader = (UserPageHeader) await  applicationDBContext.UserExternalApplications
-                    .Where(ua => ua.Pages.Any(p => p.UserSite.UserId == userId) && ua.Id == model.Id).FirstOrDefaultAsync();
-
+                    .Where(ua => ua.Pages.Any(p => p.UserSite.UserId == userId) && ua.Id == model.userComponenetId).FirstOrDefaultAsync();
                 if (pageHeader is null)
                 {
                     return new GenericServiceResponse<UserPageHeader>()
@@ -901,19 +901,14 @@ namespace YourEasyWebsite.Services
                         Message = "Error al encontrar el encabezado"
                     };
                 }
-
-                pageHeader.ImageFileContentType = model.BackgroundImageFile.ContentType;
-
+                pageHeader.ImageFileContentType = model.iFormFile.ContentType;
                 using (var memoryStream = new MemoryStream())
                 {
-                    await model.BackgroundImageFile.CopyToAsync(memoryStream);
+                    await model.iFormFile.CopyToAsync(memoryStream);
                     pageHeader.BackgroundImageData = memoryStream.ToArray();
                 }
-
                 await applicationDBContext.SaveChangesAsync();
-
                 await transaction.CommitAsync();
-
                 return new GenericServiceResponse<UserPageHeader>()
                 {
                     Status = ServiceStatus.Success,
@@ -924,6 +919,46 @@ namespace YourEasyWebsite.Services
             {
                 await transaction.RollbackAsync();
                 return new GenericServiceResponse<UserPageHeader>()
+                {
+                    Status = ServiceStatus.Error,
+                    Message = "Error"
+                };
+            }
+        }
+
+        public async Task<GenericServiceResponse<UserAboutMe>> ChangeUserAboutMeImage(string userId, UploadFileRequest model)
+        {
+            using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
+            try
+            {
+                UserAboutMe aboutMe = (UserAboutMe)await applicationDBContext.UserExternalApplications
+                    .Where(ua => ua.Pages.Any(p => p.UserSite.UserId == userId) && ua.Id == model.userComponenetId).FirstOrDefaultAsync();
+                if (aboutMe is null)
+                {
+                    return new GenericServiceResponse<UserAboutMe>()
+                    {
+                        Status = ServiceStatus.Error,
+                        Message = "Error al encontrar el componente de sobre mí"
+                    };
+                }
+                aboutMe.ImageFileContentType = model.iFormFile.ContentType;
+                using (var memoryStream = new MemoryStream())
+                {
+                    await model.iFormFile.CopyToAsync(memoryStream);
+                    aboutMe.ProfileImageData = memoryStream.ToArray();
+                }
+                await applicationDBContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new GenericServiceResponse<UserAboutMe>()
+                {
+                    Status = ServiceStatus.Success,
+                    Data = (UserAboutMe)aboutMe
+                };
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync();
+                return new GenericServiceResponse<UserAboutMe>()
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error"

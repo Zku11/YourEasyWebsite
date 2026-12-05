@@ -14,81 +14,13 @@
 		</div>
 	</div>
 	<div>
-		@{
-			switch (Model.applicationType)
+		<ul class="list-unstyled">
+			@foreach (var userLink in Model.UserApplications)
 			{
-				case UserComponentType.link:
-					var userLinks = Model.AllUserApplications.Where(ua => ua is UserExternalLinkViewModel);
-					if (userLinks is not null)
-					{
-						<ul class="list-unstyled">
-							@foreach (var userLink in userLinks)
-							{
-								<li>
-									<partial name="_PlaceApplicationForm" model="@userLink"/>
-								</li>
-							}
-						</ul>
-					}
-					break;
-				case UserComponentType.separator:
-					var userSeparators = Model.AllUserApplications.Where(ua => ua is UserSeparatorViewModel);
-					if (userSeparators is not null)
-					{
-						<ul class="list-unstyled">
-							@foreach (var userSeparator in userSeparators)
-							{
-								<li>
-									<partial name="_PlaceApplicationForm" model="@userSeparator" />
-								</li>
-							}
-						</ul>
-					}
-					break;
-				case UserComponentType.userYoutube:
-					var userYoutubes = Model.AllUserApplications.Where(ua => ua is UserYoutubeViewModel);
-					if (userYoutubes is not null)
-					{
-						<ul class="list-unstyled">
-							@foreach (var userYoutube in userYoutubes)
-							{
-								<li>
-									<partial name="_PlaceApplicationForm" model="@userYoutube" />
-								</li>
-							}
-						</ul>
-					}
-					break;
-				case UserComponentType.pageHeader:
-					var pageHeaders = Model.AllUserApplications.Where(ua => ua is UserPageHeaderViewModel);
-					if (pageHeaders is not null)
-					{
-						<ul class="list-unstyled">
-							@foreach (var pageHeader in pageHeaders)
-							{
-								<li>
-									<partial name="_PlaceApplicationForm" model="@pageHeader" />
-								</li>
-							}
-						</ul>
-					}
-					break;
-				case UserComponentType.userNetwork:
-					var userNetworks = Model.AllUserApplications.Where(ua => ua is UserGenericNetworkProfileViewModel);
-					if (userNetworks is not null)
-					{
-						<ul class="list-unstyled">
-							@foreach (var userNetwork in userNetworks)
-							{
-								<li>
-									<partial name="_PlaceApplicationForm" model="@userNetwork" />
-								</li>
-							}
-						</ul>
-					}
-					break;
+				<li>
+					<partial name="_PlaceApplicationForm" model="@userLink" />
+				</li>
 			}
-
-		}
+		</ul>
 	</div>
 </div>

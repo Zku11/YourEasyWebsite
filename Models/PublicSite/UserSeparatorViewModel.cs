@@ -10,7 +10,8 @@ namespace YourEasyWebsite.Models.PublicSite
 
         public UserSeparatorViewModel() { }
 
-        public UserSeparatorViewModel(UserSeparator userSeparator, bool isEditable, int pageIndex, List<StylableComponent> styles) : base(userSeparator, isEditable, pageIndex, styles)
+        public UserSeparatorViewModel(UserSeparator userSeparator, bool isEditable, int pageIndex, List<StylableComponent> styles)
+            : base(userSeparator, UserComponentType.separator, "_UserSeparator", isEditable, pageIndex, styles)
         {
             Description = userSeparator.Description;
         }

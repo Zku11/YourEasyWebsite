@@ -27,7 +27,7 @@ namespace YourEasyWebsite.Models.PublicSite
         public UserGenericNetworkProfileViewModel() { }
 
         public UserGenericNetworkProfileViewModel(UserGenericNetworkProfile userGenericNetworkProfile , bool isEditable, int pageIndex, List<StylableComponent> styles)
-            : base(userGenericNetworkProfile, isEditable, pageIndex, styles)
+            : base(userGenericNetworkProfile, UserComponentType.userNetwork, "_UserGenericNetwork", isEditable, pageIndex, styles)
         {
             NetworkType = userGenericNetworkProfile.NetworkType;
             Followers = userGenericNetworkProfile.Followers;

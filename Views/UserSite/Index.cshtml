@@ -83,26 +83,7 @@
 			foreach (var userApplication in Model.UserPage.ExternalApplications)
 			{
 				<article>
-					@if(userApplication is UserExternalLinkViewModel)
-					{
-						<partial name="_UserExternalLink" model="@userApplication" />
-					}
-					else if(userApplication is UserSeparatorViewModel)
-					{
-						<partial name="_UserSeparator" model="@userApplication" />
-					}
-					else if (userApplication is UserYoutubeViewModel)
-					{
-						<partial name="_UserYoutube" model="@userApplication"/>
-					}
-					else if (userApplication is UserPageHeaderViewModel)
-					{
-						<partial name="_UserPageHeader" model="@userApplication" />
-					}
-					else if (userApplication is UserGenericNetworkProfileViewModel)
-					{
-						<partial name="_UserGenericNetwork" model="@userApplication" />
-					}
+					<partial name="@userApplication.partialName" model="@userApplication" />
 				</article>
 			}
 		}
@@ -126,64 +107,23 @@
 				</div>
 				<div class="offcanvas-body ">
 					@{
-						var modela = new AddUserAppPanelViewModel()
+						foreach (var userComponentType in Enum.GetValues<UserComponentType>())
 						{
-							PanelName = "Enlaces",
-							PageId = Model.UserPage.Id,
-							PageIndex = Model.UserPage.Order,
-							AllUserApplications = Model.AllUserApplications,
-							applicationType = UserComponentType.link
-						};
+							if (userComponentType == UserComponentType.userPage || userComponentType == UserComponentType.userSite)
+							{
+								continue;
+							}
+							var addAppPanelModel = new AddUserAppPanelViewModel()
+							{
+								PanelName = userComponentType.ToString(),
+								PageId = Model.UserPage.Id,
+								PageIndex = Model.UserPage.Order,
+								UserApplications = Model.AllUserApplications.Where(ua => ua.applicationType == userComponentType),
+								applicationType = userComponentType
+							};
+							<partial name="_AddUserAppPanel" model="@addAppPanelModel"></partial>
+						}
 					}
-					<partial name="_AddUserAppPanel" model="@modela"></partial>
-
-					@{
-						var modelb = new AddUserAppPanelViewModel()
-						{
-							PanelName = "Separadores",
-							PageId = Model.UserPage.Id,
-							PageIndex = Model.UserPage.Order,
-							AllUserApplications = Model.AllUserApplications,
-							applicationType = UserComponentType.separator
-						};
-					}
-					<partial name="_AddUserAppPanel" model="@modelb"></partial>
-
-					@{
-						var modelc = new AddUserAppPanelViewModel()
-						{
-							PanelName = "Canales de Youtube",
-							PageId = Model.UserPage.Id,
-							PageIndex = Model.UserPage.Order,
-							AllUserApplications = Model.AllUserApplications,
-							applicationType = UserComponentType.userYoutube
-						};
-					}
-					<partial name="_AddUserAppPanel" model="@modelc"></partial>
-
-					@{
-						var modeld = new AddUserAppPanelViewModel()
-						{
-							PanelName = "Encabezados",
-							PageId = Model.UserPage.Id,
-							PageIndex = Model.UserPage.Order,
-							AllUserApplications = Model.AllUserApplications,
-							applicationType = UserComponentType.pageHeader
-						};
-					}
-					<partial name="_AddUserAppPanel" model="@modeld"></partial>
-
-					@{
-						var modele = new AddUserAppPanelViewModel()
-						{
-							PanelName = "Redes sociales",
-							PageId = Model.UserPage.Id,
-							PageIndex = Model.UserPage.Order,
-							AllUserApplications = Model.AllUserApplications,
-							applicationType = UserComponentType.userNetwork
-						};
-					}
-					<partial name="_AddUserAppPanel" model="@modele"></partial>
 				</div>
 			</div>
 		</section>

@@ -26,7 +26,6 @@
 	}
 	var backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "";
 }
-
 <div class="row m-5 @componentShape @boxStyle?.BoxCornersToString() text-decoration-none justify-content-between"
 	 style="background-color:@backgroundColor; @boxStyle.Color; @shadow;">
 	<!--Box edit-->
@@ -63,29 +62,25 @@
 				</div>
 			</div>
 		</div>
-
 		<form asp-action="ChangeUserPageHeaderImage" enctype="multipart/form-data" method="post">
-			<input type="hidden" asp-for="@Model.Id" />
+			<input type="hidden" name="userComponenetId" value="@Model.Id" />
 			<input type="hidden" asp-for="@Model.pageIndex" />
 			<label asp-for="@Model.BackgroundImageFile">Cambiar fondo: </label>
-			<input asp-for="@Model.BackgroundImageFile" class="form-control"/>
-			<button type="submit" class="">OK</button>
+			<input type="file" name="iFormFile" value="@Model.BackgroundImageFile" class="form-control" />
+			<button type="submit">OK</button>
 		</form>
 	}
-	
 	<div class="position-relative @boxStyle?.BoxCornersToString()">
-
 		@{
 			if (string.IsNullOrEmpty(Model.Base64Image))
 			{
-				<div class="vh-100 w-100 @boxStyle?.BoxCornersToString() bg-danger "></div>
+				<div class="vh-100 w-100 @boxStyle?.BoxCornersToString() bg-danger"></div>
 			}
 			else
 			{
 				<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
 			}
 		}
-
 		<div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center">
 			<!--Name field-->
 			<div class="row w-100 align-items-center">
@@ -168,12 +163,9 @@
 						</div>
 					</div>
 				}
-			</div>
+				</div>
 			}
-			
 		</div>
-
-		
 	</div>
 </div>
 

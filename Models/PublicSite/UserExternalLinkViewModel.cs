@@ -18,7 +18,7 @@ namespace YourEasyWebsite.Models.PublicSite
         public UserExternalLinkViewModel() { }
 
         public UserExternalLinkViewModel(UserExternalLink userExternalLink, bool isEditable, int pageIndex, List<StylableComponent> styles)
-            :base(userExternalLink, isEditable, pageIndex, styles)
+            :base(userExternalLink, UserComponentType.link, "_UserExternalLink", isEditable, pageIndex, styles)
         {
             Link = userExternalLink.Link;
             Description = userExternalLink.Description;

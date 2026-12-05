@@ -17,7 +17,8 @@ namespace YourEasyWebsite.Controllers
             ICurrentUserService currentUserService,
             IPublicSiteService publicSiteService,
             IEditUserSiteService editUserSiteService,
-            IYouTubeDataApiService youTubeDataApiService)
+            IYouTubeDataApiService youTubeDataApiService
+            )
         {
             this.currentUserService = currentUserService;
             this.publicSiteService = publicSiteService;
@@ -36,9 +37,7 @@ namespace YourEasyWebsite.Controllers
                 }
                 userId = urlUserId;
             }
-
-            var userSite = await publicSiteService.GetUserSiteByUser(userId);
-
+            UserSite userSite = await publicSiteService.GetUserSiteByUser(userId);
             if (userSite is null && currentUserService.IsAuthenticated())
             {
                 await editUserSiteService.CreateUserSite(userId);
@@ -51,36 +50,25 @@ namespace YourEasyWebsite.Controllers
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userNetwork);
                 await editUserSiteService.CreateUserPage(userId);
             }
-
             if (userSite is null)
             {
                 return NotFound("Sitio no encontrado");
             }
-
             List<UserPage> pages = await publicSiteService.GetUserPagesByUserSite(userId, userSite.Id);
-
             UserPage userPage = pages.Where(p => p.Order == UserPageIndex).FirstOrDefault();
-
             if (userPage is null)
             {
                 return NotFound("UserPage no encontrada");
             }
-
             UserPageViewModel pageViewModel = new UserPageViewModel(userPage);
-
             List<UserExternalApplication> userApps = await publicSiteService.GetUserApplications(userId, UserPageIndex);
-
             List<StylableComponent> stylableComponents = await publicSiteService.GetAllStyles(userId);
-
             List<UserExternalApplicationViewModel>? userAppsViewModel = null;
-
             bool userLogged = false;
-
             if (currentUserService.IsAuthenticated())
             {
                 userLogged = true;
             }
-
             if (userApps is not null)
             {
                 userAppsViewModel = new List<UserExternalApplicationViewModel>();
@@ -88,34 +76,31 @@ namespace YourEasyWebsite.Controllers
                 {
                     if (userApp is UserExternalLink)
                     {
-                        var externallink = (UserExternalLink)userApp;
-                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
-                        userAppsViewModel.Add(new UserExternalLinkViewModel(externallink, userLogged, UserPageIndex, styles));
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
+                        userAppsViewModel.Add(new UserExternalLinkViewModel((UserExternalLink)userApp, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserSeparator)
                     {
-                        var separator = (UserSeparator)userApp;
-                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
-                        userAppsViewModel.Add(new UserSeparatorViewModel(separator, userLogged, UserPageIndex, styles));
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
+                        userAppsViewModel.Add(new UserSeparatorViewModel((UserSeparator)userApp, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserGenericNetworkProfile)
                     {
-                        var userNetwork = (UserGenericNetworkProfile)userApp;
-                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userNetwork).ToList();
-                        var featuredContents = await publicSiteService.GetFeaturedContents(userNetwork.Id);
+                        UserGenericNetworkProfile userNetwork = (UserGenericNetworkProfile)userApp;
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userNetwork).ToList();
+                        List<UserNetworkFeaturedContent> featuredContents = await publicSiteService.GetFeaturedContents(userNetwork.Id);
                         userNetwork.UserNetworkFeaturedContents = featuredContents;
                         userAppsViewModel.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserPageHeader)
                     {
-                        var userPageHeader = (UserPageHeader)userApp;
-                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
-                        userAppsViewModel.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, styles));
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
+                        userAppsViewModel.Add(new UserPageHeaderViewModel((UserPageHeader)userApp, userLogged, UserPageIndex, styles));
                     }
                     else if (userApp is UserYoutube)
                     {
                         UserYoutube userYoutube;
-                        var tryUpdateChannelInfo = await editUserSiteService.UpdateYoutubeChannel(userId, userApp.Id);
+                        GenericServiceResponse<UserYoutube> tryUpdateChannelInfo = await editUserSiteService.UpdateYoutubeChannel(userId, userApp.Id);
                         if (tryUpdateChannelInfo.Status == ServiceStatus.Success)
                         {
                             userYoutube = tryUpdateChannelInfo.Data;
@@ -125,7 +110,7 @@ namespace YourEasyWebsite.Controllers
                             userYoutube = (UserYoutube)userApp;
                         }
                         userYoutube.YouTubeVideos = await publicSiteService.GetYoutubeVideos(userApp.Id);
-                        var styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userYoutube).ToList();
                         if(styles.Count == 0)
                         {
                             var stylesResponse = await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
@@ -134,8 +119,13 @@ namespace YourEasyWebsite.Controllers
                                 styles = stylesResponse.Data;
                             }
                         }
-                        var usey = new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles);
+                        UserYoutubeViewModel usey = new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles);
                         userAppsViewModel.Add(usey);
+                    }
+                    else if (userApp is UserAboutMe)
+                    {
+                        List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
+                        userAppsViewModel.Add(new UserAboutMeViewModel((UserAboutMe)userApp, userLogged, UserPageIndex, styles));
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)
@@ -143,17 +133,11 @@ namespace YourEasyWebsite.Controllers
                     externalApplication.currentPageId = userPage.Id;
                 }
             }
-
             pageViewModel.ExternalApplications = userAppsViewModel;
-
-            var navStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userPage).ToList();
-
-            var userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged, navStyles)).ToList();
-
+            List<StylableComponent> navStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userPage).ToList();
+            List<UserSiteNavItem> userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged, navStyles)).ToList();
             userPagesNavItems[UserPageIndex].Selected = true;
-
             List<UserExternalApplicationViewModel> externalApps = null;
-
             if (userLogged)
             {
                 externalApps = new List<UserExternalApplicationViewModel>();
@@ -162,28 +146,27 @@ namespace YourEasyWebsite.Controllers
                 {
                     if (externalApplication is UserExternalLink)
                     {
-                        var userLink= (UserExternalLink)externalApplication;
-                        externalApps.Add(new UserExternalLinkViewModel(userLink, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserExternalLinkViewModel((UserExternalLink)externalApplication, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserSeparator)
                     {
-                        var userSeparator= (UserSeparator)externalApplication;
-                        externalApps.Add(new UserSeparatorViewModel(userSeparator, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserSeparatorViewModel((UserSeparator)externalApplication, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserYoutube)
                     {
-                        var userYoutube = (UserYoutube)externalApplication;
-                        externalApps.Add(new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserYoutubeViewModel((UserYoutube)externalApplication, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserPageHeader)
                     {
-                        var userPageHeader = (UserPageHeader)externalApplication;
-                        externalApps.Add(new UserPageHeaderViewModel(userPageHeader, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserPageHeaderViewModel((UserPageHeader)externalApplication, userLogged, UserPageIndex, null));
                     }
                     else if (externalApplication is UserGenericNetworkProfile)
                     {
-                        var userNetwork = (UserGenericNetworkProfile)externalApplication;
-                        externalApps.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserGenericNetworkProfileViewModel((UserGenericNetworkProfile)externalApplication, userLogged, UserPageIndex, null));
+                    }
+                    else if (externalApplication is UserAboutMe)
+                    {
+                        externalApps.Add(new UserAboutMeViewModel((UserAboutMe)externalApplication, userLogged, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -191,9 +174,7 @@ namespace YourEasyWebsite.Controllers
                     externalApplication.currentPageId = userPage.Id;
                 }
             }
-
             var siteStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userSite).ToList();
-
             var model = new UserSiteIndexViewModel()
             {
                 UserSite = new UserSiteViewModel() {Id = userSite.Id, Name = userSite.Name, UserId = userSite.UserId},
@@ -204,7 +185,6 @@ namespace YourEasyWebsite.Controllers
                 IsEditable = userLogged,
                 Styles = siteStyles
             };
-
             return View(model);
         }
 
@@ -548,24 +528,43 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> ChangeUserPageHeaderImage([FromForm] UserPageHeaderViewModel model)
+        public async Task<IActionResult> ChangeUserPageHeaderImage([FromForm] UploadFileRequest model, int pageIndex)
         {
             if (!ModelState.IsValid)
             {
-                //return BadRequest("Datos enviados incorrectos");
+                return BadRequest("Datos enviados incorrectos");
             }
-
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized("Usuario no identificado.");
             }
-
             GenericServiceResponse<UserPageHeader> result = await editUserSiteService.ChangeUserPageHeaderImage(userId, model);
-
             if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = model.pageIndex });
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex });
+            }
+            else
+            {
+                return NotFound();
+            }
+        }
+
+        public async Task<IActionResult> ChangeUserAboutMeImage([FromForm] UploadFileRequest model, int pageIndex)
+        {
+            string? userId = currentUserService.GetUserId();
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Usuario no identificado.");
+            }
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Datos enviados incorrectos");
+            }
+            GenericServiceResponse<UserAboutMe> result = await editUserSiteService.ChangeUserAboutMeImage(userId, model);
+            if (result.Status == ServiceStatus.Success)
+            {
+                return RedirectToAction("Index", new { UserPageIndex = pageIndex });
             }
             else
             {

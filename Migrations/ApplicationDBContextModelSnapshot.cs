@@ -452,6 +452,26 @@ namespace YourEasyWebsite.Migrations
                     b.ToTable("YouTubeVideos");
                 });
 
+            modelBuilder.Entity("YourEasyWebsite.Entities.UserAboutMe", b =>
+                {
+                    b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ImageFileContentType")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<byte[]>("ProfileImageData")
+                        .IsRequired()
+                        .HasMaxLength(5242880)
+                        .HasColumnType("longblob");
+
+                    b.HasDiscriminator().HasValue("UserAboutMe");
+                });
+
             modelBuilder.Entity("YourEasyWebsite.Entities.UserExternalLink", b =>
                 {
                     b.HasBaseType("YourEasyWebsite.Entities.UserExternalApplication");
@@ -468,6 +488,12 @@ namespace YourEasyWebsite.Migrations
                         .IsRequired()
                         .HasMaxLength(2048)
                         .HasColumnType("varchar(2048)");
+
+                    b.ToTable("UserExternalApplications", t =>
+                        {
+                            t.Property("Description")
+                                .HasColumnName("UserExternalLink_Description");
+                        });
 
                     b.HasDiscriminator().HasValue("UserExternalLink");
                 });
@@ -535,6 +561,9 @@ namespace YourEasyWebsite.Migrations
                         {
                             t.Property("Description")
                                 .HasColumnName("UserPageHeader_Description");
+
+                            t.Property("ImageFileContentType")
+                                .HasColumnName("UserPageHeader_ImageFileContentType");
                         });
 
                     b.HasDiscriminator().HasValue("UserPageHeader");

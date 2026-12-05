@@ -6,9 +6,7 @@ namespace YourEasyWebsite
 {
     public class ApplicationDBContext : IdentityDbContext
     {
-        public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions)
-        {
-        }
+        public ApplicationDBContext(DbContextOptions<ApplicationDBContext> dbContextOptions) : base(dbContextOptions){}
 
         public DbSet<UserExternalApplication> UserExternalApplications { get; set; }
         public DbSet<UserSite> UserSites { get; set; }
@@ -22,6 +20,6 @@ namespace YourEasyWebsite
         public DbSet<UserPageHeader> UserPageHeaders { get; set; }
         public DbSet<UserGenericNetworkProfile> UserGenericNetworkProfiles { get; set; }
         public DbSet<UserNetworkFeaturedContent> UserNetworkFeaturedContents { get; set; }
-
+        public DbSet<UserAboutMe> UserAboutMes { get; set; }
     }
 }

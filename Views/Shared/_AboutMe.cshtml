@@ -1,0 +1,179 @@
+﻿@using YourEasyWebsite.Models.PublicSite;
+@using YourEasyWebsite.Entities;
+@model UserAboutMeViewModel;
+
+@{
+	StylableComponent boxStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.containerBox).FirstOrDefault();
+	StylableComponent titleStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.titleText).FirstOrDefault();
+	StylableComponent descriptionStyle = Model.styles?.Where(s => s.StylableComponentType == StylableComponentType.descriptionText).FirstOrDefault();
+	string backgroundColor = boxStyle.ComponentShape == ComponentShape.filled ? boxStyle?.Color : "#fff";
+	string componentShape;
+	string shadow = "";
+	switch (boxStyle.ComponentShape)
+	{
+		case ComponentShape.filled:
+			componentShape = "";
+			break;
+		case ComponentShape.lines:
+			componentShape = "border: 5px solid " + boxStyle.Color;
+			break;
+		case ComponentShape.shadow:
+			shadow = "box-shadow: 15px 15px " + boxStyle.Color + ";";
+			componentShape = "border: 1px solid " + boxStyle.Color;
+			break;
+		default:
+			componentShape = "";
+			break;
+	}
+}
+<div class="row px-5 py-3 m-5 @boxStyle?.BoxCornersToString() text-decoration-none"
+	 style="min-height:200px; background-color:@backgroundColor; @componentShape; @shadow;">
+	@if (Model.isEditable)
+	{
+		<div class="hover-trigger mb-5">
+			<div class="row">
+				<div class="col-auto">
+					<i class="bi bi-pencil-square ms-1"></i>
+				</div>
+				<div class="col-2">
+					<span class="fs-6">(Sobre mí)</span>
+				</div>
+			</div>
+			<div class="row hover-hidden position-absolute p-2 rounded bg-light bg-gradient shadow border">
+				<div class="col-auto">
+					<partial name="_RemoveApplicationForm" model="@Model" />
+				</div>
+				<div class="col-auto">
+					<partial name="_ChangeUserAppOrder" model="@Model" />
+				</div>
+				@{
+					var styleFormModel = new ChangeStyleFormViewModel()
+					{
+						StylableComponent = boxStyle,
+						PageIndex = Model.pageIndex,
+						SetComponentShape = true,
+						SetColor = true,
+						SetBoxCorners = true
+					};
+				}
+				<div class="col-auto">
+					<partial name="_EditComponentStyle" model="@styleFormModel" />
+				</div>
+			</div>
+		</div>
+
+	}
+	<div class="col-4">
+		@{
+			if (Model.isEditable)
+			{
+				<div class="row">
+					<form asp-action="ChangeUserAboutMeImage" enctype="multipart/form-data" method="post">
+						<input type="hidden" name="userComponenetId" value="@Model.Id" />
+						<input type="hidden" asp-for="@Model.pageIndex" />
+						<label asp-for="@Model.ProfileImageFile">Cambiar imagen:</label>
+						<input type="file" name="iFormFile" value="@Model.ProfileImageFile" class="form-control" />
+						<button type="submit">OK</button>
+					</form>
+				</div>
+				<div class="row">
+					@if (string.IsNullOrEmpty(Model.Base64Image))
+					{
+						<div class="h-100 @boxStyle?.BoxCornersToString() bg-danger">Sin imagen</div>
+					}
+					else
+					{
+						<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
+					}
+				</div>
+			}
+		}
+	</div>
+	<div class="col-8">
+		<div class="row">
+			<!--Name field-->
+			<div class="col-4">
+				@{
+					var partialModel = new AppFieldEditViewModel()
+					{
+						UserComponentId = Model.Id,
+						UserComponentType = UserComponentType.link,
+						FieldName = "Name",
+						Value = Model.Name,
+						Classes = "fs-4 col-9 rounded",
+						IsEditable = Model.isEditable,
+						CssStyle = titleStyle?.Color,
+						pageIndex = Model.pageIndex
+					};
+				}
+				<div class="row">
+					<div class="col">
+						<partial name="_AppFieldForm" model="@partialModel"></partial>
+					</div>
+					<div class="col-2">
+						<!--Name style edit-->
+						@if (Model.isEditable)
+						{
+							var styleFormModel = new ChangeStyleFormViewModel()
+							{
+								StylableComponent = titleStyle,
+								PageIndex = Model.pageIndex,
+								SetColor = true
+							};
+							<div class="hover-trigger">
+								<div class="row">
+									<i class="bi bi-pencil-square ms-1"></i>
+								</div>
+								<div class="hover-hidden">
+									<partial name="_EditComponentStyle" model="@styleFormModel" />
+								</div>
+							</div>
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row mt-2">
+			<!--Description field-->
+			@{
+				partialModel = new AppFieldEditViewModel()
+				{
+					UserComponentId = Model.Id,
+					UserComponentType = UserComponentType.link,
+					FieldName = "Description",
+					Value = Model.Description,
+					Classes = "fs-6 rounded",
+					IsEditable = Model.isEditable,
+					CssStyle = descriptionStyle.Color,
+					pageIndex = Model.pageIndex
+				};
+			}
+			<div class="row">
+				<div class="col-11">
+					<partial name="_AppFieldForm" model="@partialModel"></partial>
+				</div>
+				<div class="col-1">
+					<!--Description field edit-->
+					@if (Model.isEditable)
+					{
+						var styleFormModel = new ChangeStyleFormViewModel()
+						{
+							StylableComponent = descriptionStyle,
+							PageIndex = Model.pageIndex,
+							SetColor = true
+						};
+						<div class="hover-trigger position-absolute">
+							<div class="row">
+								<i class="bi bi-pencil-square ms-1"></i>
+							</div>
+							<div class="hover-hidden">
+								<partial name="_EditComponentStyle" model="@styleFormModel" />
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+
+ </div>
