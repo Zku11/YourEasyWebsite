@@ -29,19 +29,33 @@
 }
 
 <div style="background-color:@boxStyle?.Color;">
-
 	@{
-		if (Model.IsEditable)
-		{
-			<section class="hover-trigger">
-				<div class="row">
-					<i class="bi bi-pencil-square"></i>
-				</div>
-				<div class="row w-25 ms-2 hover-hidden hover-trigger p-2 rounded bg-light bg-gradient shadow border">
-					<partial name="_EditComponentStyle" model="@stylesModel" />
-				</div>
-			</section>
-		}
+		<div class="row justify-content-between bg-dark">
+			<div class="col-10">
+				@if (Model.IsEditable)
+				{
+					<a class="btn btn-light m-2" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-showPublicSite="true">Ver sitio público</a>
+				}
+				else
+				{
+					<a class="btn btn-light m-2" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-showPublicSite="false">Editar sitio</a>
+				}
+			</div>
+			<div class="col-2">
+				<partial name="_LoginLinks" />
+			</div>
+		</div>
+	}
+	@if (Model.IsEditable)
+	{
+		<section class="hover-trigger">
+			<div class="row">
+				<i class="bi bi-pencil-square"></i>
+			</div>
+			<div class="row w-25 ms-2 hover-hidden hover-trigger p-2 rounded bg-light bg-gradient shadow border">
+				<partial name="_EditComponentStyle" model="@stylesModel" />
+			</div>
+		</section>
 	}
 
 	<header style="position: sticky; top: 0; z-index: 1020; background-color:@boxStyle?.Color; opacity:0.9;">

@@ -4,7 +4,7 @@
 	ViewData["Title"] = "Registro";
 }
 
-<h1>Registro</h1>
+<h1>Registrarse</h1>
 
 <div class="card">
 	<div class="card-body">
@@ -21,9 +21,8 @@
 				<span asp-validation-for="Password" class="text-danger"></span>
 			</div>
 			<button class="btn btn-primary">Enviar</button>
-			<a class="btn btn-success" asp-action="Login">Ir a inicio sesión</a>
-			<a class="btn btn-success" asp-action="ExternalLogin" asp-route-provider="Microsoft">Login Con Microsoft</a>
 		</form>
+		<a class="btn btn-secondary mt-4" asp-action="Login">Ir a inicio sesión</a>
 	</div>
 </div>
 

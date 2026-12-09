@@ -26,12 +26,16 @@ namespace YourEasyWebsite.Controllers
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> Index(int UserPageIndex, string urlUserId)
+        public async Task<IActionResult> Index(int UserPageIndex, string urlUserId, bool showPublicSite)
         {
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
-                if (string.IsNullOrEmpty(urlUserId))
+                if (!showPublicSite)
+                {
+                    return RedirectToAction("Login", "User");
+                }
+                else if (string.IsNullOrEmpty(urlUserId))
                 {
                     return BadRequest("Usuario no especificado");
                 }
@@ -64,10 +68,10 @@ namespace YourEasyWebsite.Controllers
             List<UserExternalApplication> userApps = await publicSiteService.GetUserApplications(userId, UserPageIndex);
             List<StylableComponent> stylableComponents = await publicSiteService.GetAllStyles(userId);
             List<UserExternalApplicationViewModel>? userAppsViewModel = null;
-            bool userLogged = false;
-            if (currentUserService.IsAuthenticated())
+            bool inEditMode = false;
+            if (currentUserService.IsAuthenticated() && !showPublicSite)
             {
-                userLogged = true;
+                inEditMode = true;
             }
             if (userApps is not null)
             {
@@ -77,12 +81,12 @@ namespace YourEasyWebsite.Controllers
                     if (userApp is UserExternalLink)
                     {
                         List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
-                        userAppsViewModel.Add(new UserExternalLinkViewModel((UserExternalLink)userApp, userLogged, UserPageIndex, styles));
+                        userAppsViewModel.Add(new UserExternalLinkViewModel((UserExternalLink)userApp, inEditMode, UserPageIndex, styles));
                     }
                     else if (userApp is UserSeparator)
                     {
                         List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.separator).ToList();
-                        userAppsViewModel.Add(new UserSeparatorViewModel((UserSeparator)userApp, userLogged, UserPageIndex, styles));
+                        userAppsViewModel.Add(new UserSeparatorViewModel((UserSeparator)userApp, inEditMode, UserPageIndex, styles));
                     }
                     else if (userApp is UserGenericNetworkProfile)
                     {
@@ -90,12 +94,12 @@ namespace YourEasyWebsite.Controllers
                         List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userNetwork).ToList();
                         List<UserNetworkFeaturedContent> featuredContents = await publicSiteService.GetFeaturedContents(userNetwork.Id);
                         userNetwork.UserNetworkFeaturedContents = featuredContents;
-                        userAppsViewModel.Add(new UserGenericNetworkProfileViewModel(userNetwork, userLogged, UserPageIndex, styles));
+                        userAppsViewModel.Add(new UserGenericNetworkProfileViewModel(userNetwork, inEditMode, UserPageIndex, styles));
                     }
                     else if (userApp is UserPageHeader)
                     {
                         List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.pageHeader).ToList();
-                        userAppsViewModel.Add(new UserPageHeaderViewModel((UserPageHeader)userApp, userLogged, UserPageIndex, styles));
+                        userAppsViewModel.Add(new UserPageHeaderViewModel((UserPageHeader)userApp, inEditMode, UserPageIndex, styles));
                     }
                     else if (userApp is UserYoutube)
                     {
@@ -119,13 +123,13 @@ namespace YourEasyWebsite.Controllers
                                 styles = stylesResponse.Data;
                             }
                         }
-                        UserYoutubeViewModel usey = new UserYoutubeViewModel(userYoutube, userLogged, UserPageIndex, styles);
+                        UserYoutubeViewModel usey = new UserYoutubeViewModel(userYoutube, inEditMode, UserPageIndex, styles);
                         userAppsViewModel.Add(usey);
                     }
                     else if (userApp is UserAboutMe)
                     {
                         List<StylableComponent> styles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.link).ToList();
-                        userAppsViewModel.Add(new UserAboutMeViewModel((UserAboutMe)userApp, userLogged, UserPageIndex, styles));
+                        userAppsViewModel.Add(new UserAboutMeViewModel((UserAboutMe)userApp, inEditMode, UserPageIndex, styles));
                     }
                 }
                 foreach (var externalApplication in userAppsViewModel)
@@ -135,10 +139,10 @@ namespace YourEasyWebsite.Controllers
             }
             pageViewModel.ExternalApplications = userAppsViewModel;
             List<StylableComponent> navStyles = stylableComponents.Where(sc => sc.UserComponentType == UserComponentType.userPage).ToList();
-            List<UserSiteNavItem> userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, userLogged, navStyles)).ToList();
+            List<UserSiteNavItem> userPagesNavItems = pages.Select(x => new UserSiteNavItem(x, userId, false, inEditMode, navStyles)).ToList();
             userPagesNavItems[UserPageIndex].Selected = true;
             List<UserExternalApplicationViewModel> externalApps = null;
-            if (userLogged)
+            if (inEditMode)
             {
                 externalApps = new List<UserExternalApplicationViewModel>();
                 List<UserExternalApplication> allExternalApplications = await publicSiteService.GetAllUserApplications(userId);
@@ -146,27 +150,27 @@ namespace YourEasyWebsite.Controllers
                 {
                     if (externalApplication is UserExternalLink)
                     {
-                        externalApps.Add(new UserExternalLinkViewModel((UserExternalLink)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserExternalLinkViewModel((UserExternalLink)externalApplication, inEditMode, UserPageIndex, null));
                     }
                     else if (externalApplication is UserSeparator)
                     {
-                        externalApps.Add(new UserSeparatorViewModel((UserSeparator)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserSeparatorViewModel((UserSeparator)externalApplication, inEditMode, UserPageIndex, null));
                     }
                     else if (externalApplication is UserYoutube)
                     {
-                        externalApps.Add(new UserYoutubeViewModel((UserYoutube)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserYoutubeViewModel((UserYoutube)externalApplication, inEditMode, UserPageIndex, null));
                     }
                     else if (externalApplication is UserPageHeader)
                     {
-                        externalApps.Add(new UserPageHeaderViewModel((UserPageHeader)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserPageHeaderViewModel((UserPageHeader)externalApplication, inEditMode, UserPageIndex, null));
                     }
                     else if (externalApplication is UserGenericNetworkProfile)
                     {
-                        externalApps.Add(new UserGenericNetworkProfileViewModel((UserGenericNetworkProfile)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserGenericNetworkProfileViewModel((UserGenericNetworkProfile)externalApplication, inEditMode, UserPageIndex, null));
                     }
                     else if (externalApplication is UserAboutMe)
                     {
-                        externalApps.Add(new UserAboutMeViewModel((UserAboutMe)externalApplication, userLogged, UserPageIndex, null));
+                        externalApps.Add(new UserAboutMeViewModel((UserAboutMe)externalApplication, inEditMode, UserPageIndex, null));
                     }
                 }
                 foreach (var externalApplication in externalApps)
@@ -182,7 +186,7 @@ namespace YourEasyWebsite.Controllers
                 UserPage = pageViewModel,
                 UserId = userId,
                 AllUserApplications = externalApps,
-                IsEditable = userLogged,
+                IsEditable = inEditMode,
                 Styles = siteStyles
             };
             return View(model);

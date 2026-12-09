@@ -76,17 +76,17 @@
 						<button type="submit">OK</button>
 					</form>
 				</div>
-				<div class="row">
-					@if (string.IsNullOrEmpty(Model.Base64Image))
-					{
-						<div class="h-100 @boxStyle?.BoxCornersToString() bg-danger">Sin imagen</div>
-					}
-					else
-					{
-						<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
-					}
-				</div>
 			}
+			<div class="row">
+				@if (string.IsNullOrEmpty(Model.Base64Image))
+				{
+					<div class="h-100 @boxStyle?.BoxCornersToString() bg-danger">Sin imagen</div>
+				}
+				else
+				{
+					<img src="@Model.Base64Image" class="w-100 h-100 @boxStyle?.BoxCornersToString()" />
+				}
+			</div>
 		}
 	</div>
 	<div class="col-8">

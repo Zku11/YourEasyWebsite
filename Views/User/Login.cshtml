@@ -4,7 +4,7 @@
 	ViewData["Title"] = "Iniciar sesión";
 }
 
-<h1>Inicio sesión</h1>
+<h1>Iniciar sesión</h1>
 
 @if (ViewData.Keys.Contains("message"))
 {
@@ -32,13 +32,10 @@
 				<label class="form-check-label" asp-for="RememberMe"></label>
 			</div>
 			<button class="btn btn-primary">Enviar</button>
-			<a class="btn btn-success" asp-action="Register">Registro</a>
-			<a class="btn btn-success" asp-action="ExternalLogin" asp-route-provider="Microsoft">Iniciar con Microsoft</a>
 		</form>
+		<a class="btn btn-secondary mt-4" asp-action="Register">Ir a registro</a>
 	</div>
 </div>
-
-<a class="nav-link text-dark" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-urlUserId="9b700b8f-de44-4e8e-a967-44975ec236b6">My public site</a>
 
 @section Scripts {
 	<partial name="_ValidationScriptsPartial" />
