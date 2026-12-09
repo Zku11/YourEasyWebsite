@@ -1,3 +1,4 @@
+using Google;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -20,7 +21,15 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddTransient<ICurrentUserService, CurrentUserService>();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+string host = Environment.GetEnvironmentVariable("MYSQLHOST");
+string database = Environment.GetEnvironmentVariable("MYSQLDATABASE");
+string user = Environment.GetEnvironmentVariable("MYSQLUSER");
+string password = Environment.GetEnvironmentVariable("MYSQLPASSWORD");
+string port = Environment.GetEnvironmentVariable("MYSQLPORT");
+
+string connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SslMode=Required;";
+
+//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseMySql(
@@ -72,5 +81,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=UserSite}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDBContext>();
+    db.Database.Migrate();
+}
 
 app.Run();
