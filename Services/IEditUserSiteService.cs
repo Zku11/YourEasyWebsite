@@ -12,7 +12,7 @@ namespace YourEasyWebsite.Services
         Task<GenericServiceResponse<int>> ChangeUserPagerOrder(string userId, Guid pageId, int orderOffset);
         Task<GenericServiceResponse<List<StylableComponent>>> CreateDefaultStylesFor(string userId, UserComponentType userComponentType);
         Task<GenericServiceResponse<int>> CreateUserApplication(string userId, UserComponentType userApplicationType, Guid pageId);
-        Task<GenericServiceResponse<int>> CreateUserPage(string userId);
+        Task<GenericServiceResponse<UserPage>> CreateUserPage(string userId, string pageName);
         Task<GenericServiceResponse<int>> DeleteUserApplication(string userId, Guid userLinkId);
         Task<GenericServiceResponse<int>> DeleteUserPage(string userId, Guid pageId);
         Task<GenericServiceResponse<int>> EditComponentStyle(string userId, StylableComponent style);
@@ -157,7 +157,7 @@ namespace YourEasyWebsite.Services
             }
         }
 
-        public async Task<GenericServiceResponse<int>> CreateUserPage(string userId)
+        public async Task<GenericServiceResponse<UserPage>> CreateUserPage(string userId, string pageName)
         {
             using var transaction = await applicationDBContext.Database.BeginTransactionAsync();
 
@@ -171,16 +171,26 @@ namespace YourEasyWebsite.Services
                 var userSite = await applicationDBContext.UserSites.FirstOrDefaultAsync(x => x.UserId == userId);
                 if (userSite is null)
                 {
-                    return new GenericServiceResponse<int>()
+                    return new GenericServiceResponse<UserPage>()
                     {
                         Status = ServiceStatus.Error,
                         Message = "Sitio no encontrado."
                     };
                 }
 
+                string newName = "";
+                if (pageName != null)
+                {
+                    newName = pageName;
+                }
+                else
+                {
+                    newName = "Nueva Pagina";
+                }
+
                 var userPage = new UserPage()
                 {
-                    Name = "Nueva Pagina",
+                    Name = newName,
                     Order = maxOrder,
                     UserSite = userSite
                 };
@@ -189,16 +199,16 @@ namespace YourEasyWebsite.Services
                 await applicationDBContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
-                return new GenericServiceResponse<int>()
+                return new GenericServiceResponse<UserPage>()
                 {
                     Status = ServiceStatus.Success,
-                    Data = userPage.Order
+                    Data = userPage
                 };
             }
             catch (Exception)
             {
                 await transaction.RollbackAsync();
-                return new GenericServiceResponse<int>()
+                return new GenericServiceResponse<UserPage>()
                 {
                     Status = ServiceStatus.Error,
                     Message = "Error"

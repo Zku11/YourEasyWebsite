@@ -27,9 +27,16 @@ string user = Environment.GetEnvironmentVariable("MYSQLUSER");
 string password = Environment.GetEnvironmentVariable("MYSQLPASSWORD");
 string port = Environment.GetEnvironmentVariable("MYSQLPORT");
 
-string connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SslMode=Required;";
+string connectionString = "";
 
-//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (builder.Environment.IsDevelopment())
+{
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+}
+else
+{
+    connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SslMode=Required;";
+}
 
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseMySql(
@@ -82,10 +89,14 @@ app.MapControllerRoute(
     pattern: "{controller=UserSite}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-using (var scope = app.Services.CreateScope())
+if (!builder.Environment.IsDevelopment())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDBContext>();
-    db.Database.Migrate();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDBContext>();
+        db.Database.Migrate();
+    }
 }
+
 
 app.Run();

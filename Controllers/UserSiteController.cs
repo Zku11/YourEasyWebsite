@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using YourEasyWebsite.Entities;
 using YourEasyWebsite.Models;
 using YourEasyWebsite.Models.PublicSite;
@@ -44,7 +45,11 @@ namespace YourEasyWebsite.Controllers
             UserSite userSite = await publicSiteService.GetUserSiteByUser(userId);
             if (userSite is null && currentUserService.IsAuthenticated())
             {
-                await editUserSiteService.CreateUserSite(userId);
+                var newUserSite = await editUserSiteService.CreateUserSite(userId);
+                if (newUserSite is not null)
+                {
+                    userSite = newUserSite.Data;
+                }
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userPage);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userSite);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.separator);
@@ -52,7 +57,16 @@ namespace YourEasyWebsite.Controllers
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userYoutube);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.pageHeader);
                 await editUserSiteService.CreateDefaultStylesFor(userId, UserComponentType.userNetwork);
-                await editUserSiteService.CreateUserPage(userId);
+                GenericServiceResponse<UserPage> userpage1 = await editUserSiteService.CreateUserPage(userId, "Inicio");
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.pageHeader, userpage1.Data.Id);
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.userAboutMe, userpage1.Data.Id);
+                GenericServiceResponse<UserPage> userpage2 = await editUserSiteService.CreateUserPage(userId, "Redes");
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.userYoutube, userpage2.Data.Id);
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.userNetwork, userpage2.Data.Id);
+                GenericServiceResponse<UserPage> userpage3 = await editUserSiteService.CreateUserPage(userId, "Enlaces");
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.link, userpage3.Data.Id);
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.separator, userpage3.Data.Id);
+                await editUserSiteService.CreateUserApplication(userId, UserComponentType.link, userpage3.Data.Id);
             }
             if (userSite is null)
             {
@@ -242,7 +256,7 @@ namespace YourEasyWebsite.Controllers
             }
         }
 
-        public async Task<IActionResult> CreateUserPage()
+        public async Task<IActionResult> CreateUserPage(string pageName)
         {
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
@@ -250,11 +264,11 @@ namespace YourEasyWebsite.Controllers
                 return Unauthorized("Usuario no identificado.");
             }
 
-            GenericServiceResponse<int> result = await editUserSiteService.CreateUserPage(userId);
+            GenericServiceResponse<UserPage> result = await editUserSiteService.CreateUserPage(userId, pageName);
 
             if (result.Status == ServiceStatus.Success)
             {
-                return RedirectToAction("Index", new { UserPageIndex = result.Data });
+                return RedirectToAction("Index", new { UserPageIndex = result.Data.Order });
             }
             else
             {

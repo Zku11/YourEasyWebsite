@@ -39,7 +39,7 @@ namespace TaskManagerInAspNet.Controllers
                 if (createUserOperation.Succeeded)
                 {
                     await signInManager.SignInAsync(user, isPersistent: true);
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction("Index", "UserSite");
                 }
                 else
                 {
