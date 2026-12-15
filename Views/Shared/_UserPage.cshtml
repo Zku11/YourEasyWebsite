@@ -112,7 +112,7 @@
 			else
 			{
 				bool publicSite = !Model.IsEditable;
-				<a class="nav-link fs-5 custom-user-font" style="" asp-area="" asp-controller="UserSite" asp-action="Index"
+				<a class="nav-link fs-5 custom-user-font" style="text-shadow: 0 0 4px rgba(255, 255, 255, 0.8)" asp-area="" asp-controller="UserSite" asp-action="Index"
 				   asp-route-UserPageIndex="@Model.Order" asp-route-urlUserId="@Model.UserId" asp-route-showPublicSite="@publicSite">
 					@Model.Name
 				</a>
