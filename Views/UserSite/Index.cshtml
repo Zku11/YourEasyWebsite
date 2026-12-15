@@ -28,10 +28,10 @@
 	</style>
 }
 
-<div style="background-color:@boxStyle?.Color;">
+<div style="background-color:@boxStyle?.Color;" class="m-0 p-0">
 	@{
-		<div class="row justify-content-between bg-dark">
-			<div class="col-10">
+		<div class="row bg-dark">
+			<div class="col-9">
 				@if (Model.IsEditable)
 				{
 					<a class="btn btn-light m-2" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-showPublicSite="true">Ver sitio público</a>
@@ -41,9 +41,7 @@
 					<a class="btn btn-light m-2" asp-area="" asp-controller="UserSite" asp-action="Index" asp-route-showPublicSite="false">Editar sitio</a>
 				}
 			</div>
-			<div class="col-2">
-				<partial name="_LoginLinks" />
-			</div>
+			<partial name="_LoginLinks" />
 		</div>
 	}
 	@if (Model.IsEditable)
@@ -57,8 +55,7 @@
 			</div>
 		</section>
 	}
-
-	<header style="position: sticky; top: 0; z-index: 1020; background-color:@boxStyle?.Color; opacity:0.9;">
+	<header style="position: sticky; top: 0; z-index: 1020; background-color:@boxStyle?.Color;">
 		<nav class="navbar navbar-expand-lg navbar-light mb-0 sticky-top">
 			<div class="container-fluid">
 				<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
@@ -86,7 +83,6 @@
 			</div>
 		</nav>
 	</header>
-
 	<section class="min-vh-100 w-75 mx-auto">
 		@if (Model.UserPage.ExternalApplications is null)
 		{
@@ -102,7 +98,6 @@
 			}
 		}
 	</section>
-
 	@{
 		if (Model.IsEditable)
 		{

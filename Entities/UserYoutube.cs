@@ -32,8 +32,11 @@
                 Pages = Pages,
                 Name = "Mi youtube",
                 ChannelName = "Insertar nombre del canal",
+                Handle = "@TuHandle",
+                Description = "Descripción del canal",
                 Followers = 0,
-                UserSiteId = Pages[0].UserSiteId
+                UserSiteId = Pages[0].UserSiteId,
+                
             };
         }
  

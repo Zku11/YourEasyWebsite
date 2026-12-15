@@ -1,17 +1,17 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> signInManager
 
-<ul class="row">
+
 	@if (signInManager.IsSignedIn(User))
 	{
 		<div class="col">
-			<span class="nav-link text-light">
+			<span class="nav-link text-light align-content-center h-100">
 				¡Hola @User.Identity.Name!
 			</span>
 		</div>
 		<div class="col">
-			<form class="form-inline" asp-action="Logout" asp-controller="User">
-				<button type="submit" class="nav-link btn btn-link text-light">
+			<form class="form-inline h-100" asp-action="Logout" asp-controller="User">
+				<button type="submit" class="nav-link text-light align-content-center h-100">
 					Cerrar sesión
 				</button>
 			</form>
@@ -20,14 +20,13 @@
 	else
 	{
 		<div class="col">
-			<a class="nav-link text-light" asp-action="Register" asp-controller="User">
+			<a class="nav-link text-light align-content-center h-100" asp-action="Register" asp-controller="User">
 				Registrarse
 			</a>
 		</div>
-		<div class="col">
+		<div class="col align-content-center h-100">
 			<a class="nav-link text-light" asp-action="Login" asp-controller="User">
 				Iniciar sesión
 			</a>
 		</div>
 	}
-</ul>

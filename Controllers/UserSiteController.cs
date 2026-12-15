@@ -27,7 +27,7 @@ namespace YourEasyWebsite.Controllers
         }
 
         [AllowAnonymous]
-        public async Task<IActionResult> Index(int UserPageIndex, string urlUserId, bool showPublicSite)
+        public async Task<IActionResult> Index(int UserPageIndex, string urlUserId, bool showPublicSite = true)
         {
             string? userId = currentUserService.GetUserId();
             if (string.IsNullOrEmpty(userId))
